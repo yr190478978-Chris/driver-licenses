@@ -1,0 +1,2901 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>科一四提分助手</title><style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --primary: #2563eb;
+  --primary-d: #1d4ed8;
+  --key: #e11d48;          /* 红字考点 */
+  --key-bg: #fff1f3;
+  --ok: #16a34a;
+  --ok-bg: #ecfdf3;
+  --bad: #dc2626;
+  --bad-bg: #fef2f2;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --shadow: 0 2px 10px rgba(16,24,40,.06);
+  --radius: 14px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: #1f2937;
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 72px;
+}
+.app-header {
+  position: sticky; top: 0; z-index: 20;
+  background: linear-gradient(135deg, var(--primary), #4f8bff);
+  color: #fff; padding: 14px 16px 10px;
+  box-shadow: var(--shadow);
+}
+.app-header h1 { font-size: 17px; margin: 0 0 10px; font-weight: 700; letter-spacing: .5px; }
+.mod-switch { display: flex; gap: 8px; }
+.mod-switch button {
+  flex: 1; border: none; padding: 9px 0; border-radius: 999px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  background: rgba(255,255,255,.22); color: #fff; transition: .2s;
+}
+.mod-switch button.active { background: #fff; color: var(--primary-d); }
+
+.tab-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; z-index: 20;
+  display: flex; background: #fff; border-top: 1px solid var(--line);
+  box-shadow: 0 -2px 10px rgba(16,24,40,.05);
+}
+.tab-bar button {
+  flex: 1; border: none; background: none; cursor: pointer;
+  padding: 6px 0 4px; font-size: 10px; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.tab-bar button .ico { font-size: 17px; line-height: 1; }
+.tab-bar button.active { color: var(--primary-d); font-weight: 700; }
+
+.page { padding: 14px; display: none; }
+.page.active { display: block; }
+
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.card h3 { margin: 0 0 10px; font-size: 15px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+.center { text-align: center; }
+
+/* 选项 / 题 */
+.q-stem { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+.q-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: var(--primary-d); }
+.opt {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%;
+  border: 1.5px solid var(--line); border-radius: 10px;
+  padding: 12px; margin-bottom: 10px; background: #fff;
+  font-size: 15px; cursor: pointer; text-align: left; transition: .15s;
+}
+.opt:hover { border-color: #c7d2fe; }
+.opt .lab { flex: 0 0 22px; height: 22px; border-radius: 50%; background: #eef2ff; color: var(--primary-d);
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt.locked { cursor: default; }
+
+.analysis { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--key-bg); font-size: 14px; }
+.analysis .key, .key { color: var(--key); font-weight: 700; }
+.mnemo { margin-top: 8px; font-size: 13px; color: #b45309; background: #fffbeb; padding: 6px 10px; border-radius: 8px; }
+
+.btn {
+  display: inline-block; border: none; border-radius: 10px; padding: 11px 16px;
+  font-size: 14px; font-weight: 600; cursor: pointer; background: var(--primary);
+  color: #fff; transition: .15s;
+}
+.btn:active { transform: scale(.98); }
+.btn.block { display: block; width: 100%; }
+.btn.ghost { background: #eef2ff; color: var(--primary-d); }
+.btn.danger { background: var(--bad-bg); color: var(--bad); }
+.row { display: flex; gap: 10px; margin-top: 12px; }
+.row .btn { flex: 1; }
+
+/* 组题设置 */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 13px;
+  font-size: 13px; cursor: pointer; background: #fff; color: #374151;
+}
+.chip.active { border-color: var(--primary); background: #eef2ff; color: var(--primary-d); font-weight: 600; }
+input[type=number] {
+  width: 100%; padding: 10px; border: 1.5px solid var(--line); border-radius: 10px;
+  font-size: 15px;
+}
+
+/* 易混淆 */
+.cf-group { margin-bottom: 14px; }
+.cf-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; color: var(--primary-d); }
+.cf-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.cf-item .term { font-weight: 700; font-size: 14px; }
+.cf-item .meaning { font-size: 13px; color: #374151; margin-top: 2px; }
+.cf-item .key { display: block; margin-top: 6px; font-size: 12px; color: var(--key); background: var(--key-bg); padding: 4px 8px; border-radius: 6px; }
+
+/* 进度/统计 */
+.stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.stat-row:last-child { border-bottom: none; }
+.bar { height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; margin-top: 4px; }
+.bar > i { display: block; height: 100%; background: var(--primary); }
+
+.pill { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #f3f4f6; color: #374151; margin: 3px; }
+.pill.hot { background: var(--key-bg); color: var(--key); }
+
+.empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 14px; }
+
+.notice { font-size: 12px; color: var(--muted); background: #f9fafb; border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+
+/* 知识点总览 */
+.study-chapter { margin-bottom: 20px; }
+.study-chapter h3 { font-size: 16px; margin: 0 0 10px; padding: 0 2px; color: var(--primary-d); }
+.study-card { background: var(--card); border-radius: var(--radius); padding: 14px;
+  margin-bottom: 10px; box-shadow: var(--shadow); cursor: default; }
+.study-card .sc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.study-card .sc-point { font-size: 14px; line-height: 1.7; color: #1f2937; }
+.study-card .sc-point .key { color: var(--key); font-weight: 700; }
+.study-card .sc-example { margin-top: 10px; font-size: 13px; color: var(--muted);
+  border-top: 1px dashed var(--line); padding-top: 8px; }
+.study-card .sc-mnemo { margin-top: 6px; font-size: 13px; color: #b45309; background: #fffbeb;
+  padding: 5px 8px; border-radius: 6px; }
+.study-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.study-bar .count { font-size: 13px; color: var(--muted); }
+.btn-small { border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; background: var(--primary); color: #fff; }
+.app-credit { text-align:center;padding:6px 0 24px;font-size:10px;color:#cbd5e1; }
+</style></head><body>
+<header class="app-header"><h1>科一四提分助手 <span id="modLabel"></span></h1><div class="mod-switch"><button data-mod="k1">科目一</button><button data-mod="k4">科目四</button></div></header><main><section id="page-study" class="page active"></section><section id="page-practice" class="page"></section><section id="page-exam" class="page"></section><section id="page-confuse" class="page"></section><section id="page-mine" class="page"></section></main><nav class="tab-bar"><button data-tab="study" class="active"><span class="ico">📚</span>学</button><button data-tab="practice"><span class="ico">✏️</span>练</button><button data-tab="exam"><span class="ico">📝</span>测</button><button data-tab="confuse"><span class="ico">🔁</span>混淆</button><button data-tab="mine"><span class="ico">👤</span>我</button></nav><div class="app-credit">Made by Chris · 2026</div><script>
+// 科目一种子题库（样例，需补全至 ~1600 题官方题库）
+// 字段说明：
+//   id        题号（同模块内唯一）
+//   chapter   章节/分类
+//   type      题型：'单选' | '判断'
+//   stem      题干
+//   options   选项数组（判断题为 ['正确','错误']）
+//   answer    正确选项下标（判断题 0=错误,1=正确）
+//   analysis  解析，<span class="key">包住红字考点</span>
+//   tags      薄弱点归类标签（用于「我的-薄弱点」统计）
+//   mnemo     口诀/记忆锚（可选）
+window.K1_DATA = {
+  module: "k1",
+  version: "2026-科目一-v1-seed",
+  questions: [
+    {
+      id: 101,
+      chapter: "驾驶证与实习期",
+      type: "单选",
+      stem: "机动车驾驶人初次申领机动车驾驶证后的实习期是多长时间？",
+      options: ["6个月", "12个月", "18个月", "24个月"],
+      answer: 1,
+      analysis: "初次申领驾驶证后的<span class=\"key\">实习期为12个月</span>。",
+      tags: ["实习期"],
+      mnemo: "实习期记 12（个月）"
+    },
+    {
+      id: 102,
+      chapter: "驾驶证与实习期",
+      type: "单选",
+      stem: "驾驶人在实习期内驾驶机动车上高速公路行驶，应当怎样？",
+      options: ["可直接独自上高速", "由持相应或更高准驾车型驾驶证3年以上的驾驶人陪同", "实习期禁止上高速", "需悬挂实习标志即可"],
+      answer: 1,
+      analysis: "实习期上高速，应由<span class=\"key\">持相应或更高准驾车型驾驶证3年以上</span>的驾驶人陪同。",
+      tags: ["实习期", "高速公路"],
+      mnemo: "实习上高速：老司机陪3年"
+    },
+    {
+      id: 103,
+      chapter: "记分（12分）",
+      type: "单选",
+      stem: "驾驶机动车在高速公路上倒车、逆行、穿越中央分隔带掉头的，一次记几分？",
+      options: ["12分", "9分", "6分", "3分"],
+      answer: 0,
+      analysis: "高速<span class=\"key\">倒车、逆行、穿越中央分隔带掉头 = 一次记12分</span>。",
+      tags: ["记分", "高速公路"],
+      mnemo: "高速作死三连：倒逆掉=12分"
+    },
+    {
+      id: 104,
+      chapter: "记分（12分）",
+      type: "单选",
+      stem: "饮酒后驾驶机动车的，一次记几分？",
+      options: ["12分", "9分", "6分", "3分"],
+      answer: 0,
+      analysis: "<span class=\"key\">饮酒驾驶机动车一次记12分</span>。",
+      tags: ["记分", "酒驾"],
+      mnemo: "喝酒开车=12分"
+    },
+    {
+      id: 105,
+      chapter: "记分（12分）",
+      type: "单选",
+      stem: "驾驶中型以上载客载货汽车、校车、危险物品运输车辆以外的机动车，行驶超过规定时速50%以上的，一次记几分？",
+      options: ["12分", "9分", "6分", "3分"],
+      answer: 0,
+      analysis: "<span class=\"key\">超速50%以上 = 一次记12分</span>。",
+      tags: ["记分", "超速"],
+      mnemo: "超速过半=12分"
+    },
+    {
+      id: 106,
+      chapter: "记分（9分）",
+      type: "单选",
+      stem: "驾驶未悬挂机动车号牌的机动车上道路行驶的，一次记几分？",
+      options: ["12分", "9分", "6分", "3分"],
+      answer: 1,
+      analysis: "<span class=\"key\">未悬挂/故意遮挡、污损号牌 = 一次记9分</span>。",
+      tags: ["记分", "号牌"],
+      mnemo: "没牌/挡牌=9分"
+    },
+    {
+      id: 107,
+      chapter: "记分（9分）",
+      type: "单选",
+      stem: "驾驶与准驾车型不符的机动车的，一次记几分？",
+      options: ["12分", "9分", "6分", "3分"],
+      answer: 1,
+      analysis: "<span class=\"key\">准驾车型不符 = 一次记9分</span>。",
+      tags: ["记分", "准驾"],
+      mnemo: "开错车=9分"
+    },
+    {
+      id: 108,
+      chapter: "记分（6分）",
+      type: "单选",
+      stem: "驾驶机动车在城市快速路上违法占用应急车道行驶的，一次记几分？",
+      options: ["12分", "9分", "6分", "3分"],
+      answer: 2,
+      analysis: "<span class=\"key\">违法占用应急车道 = 一次记6分</span>。",
+      tags: ["记分", "应急车道"],
+      mnemo: "占应急道=6分"
+    },
+    {
+      id: 109,
+      chapter: "记分（3分）",
+      type: "单选",
+      stem: "驾驶机动车不按规定避让校车的，一次记几分？",
+      options: ["12分", "9分", "6分", "3分"],
+      answer: 3,
+      analysis: "<span class=\"key\">不避让校车 = 一次记3分</span>。",
+      tags: ["记分", "校车"],
+      mnemo: "不避校车=3分"
+    },
+    {
+      id: 110,
+      chapter: "记分（3分）",
+      type: "单选",
+      stem: "行经人行横道，不减速、不停车让行的，一次记几分？",
+      options: ["12分", "6分", "3分", "1分"],
+      answer: 2,
+      analysis: "<span class=\"key\">人行横道不减速不让行 = 一次记3分</span>。",
+      tags: ["记分", "让行"],
+      mnemo: "不让行人=3分"
+    },
+    {
+      id: 111,
+      chapter: "记分（1分）",
+      type: "单选",
+      stem: "驾驶机动车不按规定使用安全带的，一次记几分？",
+      options: ["12分", "6分", "3分", "1分"],
+      answer: 3,
+      analysis: "<span class=\"key\">不系安全带 = 一次记1分</span>。",
+      tags: ["记分", "安全带"],
+      mnemo: "不系带=1分"
+    },
+    {
+      id: 112,
+      chapter: "交通信号灯",
+      type: "单选",
+      stem: "黄灯亮时，已越过停止线的车辆应当怎样？",
+      options: ["立即停车", "可以继续通行", "加速通过", "倒车退回"],
+      answer: 1,
+      analysis: "黄灯亮时，<span class=\"key\">已越过停止线的车辆可以继续通行</span>；未越线的应停车。",
+      tags: ["信号灯"],
+      mnemo: "黄灯：过了就走，没过就停"
+    },
+    {
+      id: 113,
+      chapter: "交通信号灯",
+      type: "单选",
+      stem: "闪光警告信号灯（黄闪灯）表示什么？",
+      options: ["禁止通行", "提示注意瞭望、确认安全后通过", "快速通过", "只准右转"],
+      answer: 1,
+      analysis: "黄闪是<span class=\"key\">警示信号</span>，提示车辆、行人注意瞭望，确认安全后通过。",
+      tags: ["信号灯"],
+      mnemo: "黄闪=提醒你看着过"
+    },
+    {
+      id: 114,
+      chapter: "交通信号灯",
+      type: "判断",
+      stem: "红灯亮时，右转弯的车辆在不妨碍被放行的车辆、行人通行的情况下，可以通行。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "在不妨碍被放行车辆、行人的前提下，<span class=\"key\">红灯时右转弯可以通行</span>。",
+      tags: ["信号灯", "让行"],
+      mnemo: "红灯右转：不妨碍就走"
+    },
+    {
+      id: 115,
+      chapter: "故障与安全距离",
+      type: "单选",
+      stem: "机动车在高速公路上发生故障时，警告标志应当设置在来车方向多少米以外？",
+      options: ["50米", "100米", "150米", "200米"],
+      answer: 2,
+      analysis: "高速故障警告标志设在来车方向<span class=\"key\">150米以外</span>；普通道路为50~100米。",
+      tags: ["高速公路", "距离"],
+      mnemo: "高速放牌150，普通50-100"
+    },
+    {
+      id: 116,
+      chapter: "故障与安全距离",
+      type: "单选",
+      stem: "夜间会车应当在距相对方向来车多少米以外改用近光灯？",
+      options: ["50米", "100米", "150米", "200米"],
+      answer: 2,
+      analysis: "夜间会车距相对方向来车<span class=\"key\">150米以外</span>改用近光灯。",
+      tags: ["灯光", "距离"],
+      mnemo: "夜会150改近光"
+    },
+    {
+      id: 117,
+      chapter: "停车距离",
+      type: "单选",
+      stem: "机动车在距离铁路道口、急弯路、桥梁、陡坡、隧道多少米以内不得停车？",
+      options: ["30米", "50米", "100米", "150米"],
+      answer: 1,
+      analysis: "铁路道口、急弯路、窄路、桥梁、陡坡、隧道、<span class=\"key\">掉头处50米内不得停车</span>。",
+      tags: ["停车", "距离"],
+      mnemo: "危险路段50米禁停"
+    },
+    {
+      id: 118,
+      chapter: "停车距离",
+      type: "单选",
+      stem: "机动车在距离公交车站、急救站、加油站、消防栓多少米以内不得停车？",
+      options: ["30米", "50米", "100米", "150米"],
+      answer: 0,
+      analysis: "公交站、急救站、加油站、消防栓、消防队门前<span class=\"key\">30米内不得停车</span>。",
+      tags: ["停车", "距离"],
+      mnemo: "站点加油站30米禁停"
+    },
+    {
+      id: 119,
+      chapter: "让行原则",
+      type: "单选",
+      stem: "在没有交通信号灯控制也没有交通警察指挥的交叉路口，相对方向行驶的右转弯机动车与左转弯机动车相遇，应当谁让谁？",
+      options: ["右转让左转", "左转让右转", "直行让转弯", "谁快谁先"],
+      answer: 0,
+      analysis: "<span class=\"key\">右转弯让左转弯</span>（左转行程长，优先）。另：转弯让直行、让右方来车。",
+      tags: ["让行"],
+      mnemo: "右让左、弯让直、让右车"
+    },
+    {
+      id: 120,
+      chapter: "让行原则",
+      type: "单选",
+      stem: "机动车准备驶入环形路口时，应当怎样？",
+      options: ["加速抢行", "让已在路口内的车辆先行", "鸣喇叭强行", "右侧车辆让行"],
+      answer: 1,
+      analysis: "<span class=\"key\">驶入环岛让驶出环岛的先行</span>（进让出）。",
+      tags: ["让行"],
+      mnemo: "进环岛让出环岛"
+    },
+    {
+      id: 121,
+      chapter: "超车规则",
+      type: "判断",
+      stem: "前车正在左转弯、掉头、超车时，后车可以借道超车。",
+      options: ["正确", "错误"],
+      answer: 1,
+      analysis: "前车<span class=\"key\">左转弯、掉头、超车时，后车不得超车</span>。",
+      tags: ["超车"],
+      mnemo: "前车三动作：不超"
+    },
+    {
+      id: 122,
+      chapter: "酒驾与处罚",
+      type: "单选",
+      stem: "车辆驾驶人血液中酒精含量多少以上属于醉酒驾驶？",
+      options: ["20mg/100ml", "60mg/100ml", "80mg/100ml", "100mg/100ml"],
+      answer: 2,
+      analysis: "<span class=\"key\">≥80mg/100ml 为醉酒驾驶</span>；20~80 为饮酒驾驶。",
+      tags: ["酒驾"],
+      mnemo: "饮酒20醉80"
+    },
+    {
+      id: 123,
+      chapter: "酒驾与处罚",
+      type: "单选",
+      stem: "醉酒驾驶机动车的，由公安机关交通管理部门约束至酒醒，并怎样处理？",
+      options: ["罚款后放行", "吊销机动车驾驶证，依法追究刑事责任", "暂扣6个月驾驶证", "警告"],
+      answer: 1,
+      analysis: "醉酒驾驶<span class=\"key\">吊销驾驶证、追究刑事责任</span>（5年内不得重新取得）。",
+      tags: ["酒驾", "处罚"],
+      mnemo: "醉驾：吊证+刑责"
+    },
+    {
+      id: 124,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "雾天驾驶机动车，应当开启哪些灯光？",
+      options: ["远光灯", "雾灯、近光灯、示廓灯和前后位灯", "仅危险报警闪光灯", "关闭所有灯光"],
+      answer: 1,
+      analysis: "雾天开<span class=\"key\">雾灯+近光灯+示廓灯+前后位灯</span>，<span class=\"key\">忌用远光灯</span>（会反射致盲）。",
+      tags: ["灯光", "天气"],
+      mnemo: "雾天：雾灯近光示廓位灯，别开远光"
+    },
+    {
+      id: 125,
+      chapter: "灯光使用",
+      type: "判断",
+      stem: "夜间通过急弯、坡路、拱桥、人行横道或者没有交通信号灯控制的路口时，应当交替使用远近光灯示意。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "上述情形应<span class=\"key\">交替使用远近光灯（闪灯）示意</span>。",
+      tags: ["灯光"],
+      mnemo: "特殊路段：闪远近光"
+    },
+    {
+      id: 126,
+      chapter: "恶劣天气行车",
+      type: "单选",
+      stem: "在高速公路上遇雾、雨、雪、沙尘、冰雹，能见度小于200米时，车速不得超过多少？",
+      options: ["100公里/小时", "60公里/小时", "40公里/小时", "20公里/小时"],
+      answer: 1,
+      analysis: "能见度<200米：车速<span class=\"key\">≤60</span>，车距≥100米；<100米：≤40、距≥50；<50米：≤20并尽快驶离。",
+      tags: ["恶劣天气", "高速公路"],
+      mnemo: "200→60/100，100→40/50，50→20驶离"
+    },
+    {
+      id: 127,
+      chapter: "疲劳驾驶",
+      type: "单选",
+      stem: "连续驾驶机动车超过多长时间应停车休息，且休息时间不得少于20分钟？",
+      options: ["2小时", "4小时", "6小时", "8小时"],
+      answer: 1,
+      analysis: "连续驾驶<span class=\"key\">超过4小时</span>应停车休息不少于20分钟。",
+      tags: ["疲劳驾驶"],
+      mnemo: "开4歇20"
+    },
+    {
+      id: 128,
+      chapter: "高速公路通行",
+      type: "单选",
+      stem: "机动车在高速公路上正常行驶时，最低车速不得低于多少？",
+      options: ["50公里/小时", "60公里/小时", "70公里/小时", "90公里/小时"],
+      answer: 1,
+      analysis: "高速最低车速<span class=\"key\">不得低于60公里/小时</span>。",
+      tags: ["高速公路"],
+      mnemo: "高速最低60"
+    },
+    {
+      id: 129,
+      chapter: "交叉路口",
+      type: "判断",
+      stem: "机动车遇有前方交叉路口交通阻塞时，应当依次停在路口以外等候，不得进入路口。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "路口阻塞应<span class=\"key\">依次停在路口以外</span>，不得进入路口（防止死锁）。",
+      tags: ["交叉路口"],
+      mnemo: "路口堵：停外面排队"
+    },
+    {
+      id: 130,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "黄底、黑边、黑图案的三角形标志属于哪一类？",
+      options: ["警告标志", "禁令标志", "指示标志", "指路标志"],
+      answer: 0,
+      analysis: "<span class=\"key\">黄底黑边三角 = 警告标志</span>（提醒注意）；禁令为白底红圈，指示为蓝底白图案。",
+      tags: ["标志"],
+      mnemo: "黄三角=警告"
+    },
+    {
+      id: 131,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "白底、红圈、红杠、黑图案的圆形的标志表示什么？",
+      options: ["警告标志", "禁令标志（禁止/限制）", "指示标志", "指路标志"],
+      answer: 1,
+      analysis: "<span class=\"key\">白底红圈 = 禁令标志</span>，表示禁止或限制。",
+      tags: ["标志"],
+      mnemo: "白底红圈=禁令"
+    },
+    {
+      id: 132,
+      chapter: "保险与处罚",
+      type: "单选",
+      stem: "机动车所有人、管理人未按照国家规定投保交强险的，公安机关交通管理部门可以怎样处理？",
+      options: ["扣留车辆", "处依照规定投保最低责任限额应缴纳保险费的2倍罚款", "吊销驾驶证", "拘留"],
+      answer: 1,
+      analysis: "未投交强险，处<span class=\"key\">应缴保险费2倍罚款</span>，并扣留车辆至投保。",
+      tags: ["保险", "处罚"],
+      mnemo: "没交强：罚2倍保费"
+    },
+    {
+      id: 133,
+      chapter: "身体条件证明",
+      type: "单选",
+      stem: "年龄在多少周岁以上的机动车驾驶人，应当每年进行一次身体检查并提交身体条件证明？",
+      options: ["60周岁", "70周岁", "75周岁", "80周岁"],
+      answer: 1,
+      analysis: "<span class=\"key\">70周岁以上</span>驾驶人应每年提交身体条件证明。",
+      tags: ["年龄", "体检"],
+      mnemo: "70岁以上年年检"
+    },
+    {
+      id: 134,
+      chapter: "报废与处罚",
+      type: "单选",
+      stem: "驾驶已达到报废标准的机动车上道路行驶的，公安机关交通管理部门应当怎样处理？",
+      options: ["吊销驾驶证", "收缴机动车并强制报废", "罚款后放行", "拘留驾驶人"],
+      answer: 1,
+      analysis: "驾驶报废车上路，<span class=\"key\">予以收缴、强制报废</span>，并处罚款、吊销驾驶证。",
+      tags: ["报废", "处罚"],
+      mnemo: "报废车：收缴强废+吊证"
+    },
+    {
+      id: 135,
+      chapter: "号牌与证件",
+      type: "判断",
+      stem: "机动车号牌应当按照规定悬挂并保持清晰、完整，不得故意遮挡、污损。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "号牌应<span class=\"key\">按规定悬挂、保持清晰完整</span>，不得遮挡污损（违规记9分）。",
+      tags: ["号牌"],
+      mnemo: "号牌要挂清，别挡别污"
+    },
+    {
+      id: 136,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "警告标志的外观特征是什么？",
+      options: ["黄底、黑边、黑图案的三角形", "白底、红圈、红杠", "蓝底、白图案的圆形", "绿底、白字的方形"],
+      answer: 0,
+      analysis: "警告标志为<span class=\"key\">黄底黑边黑图案的三角形</span>，起警示作用。",
+      tags: ["标志"],
+      mnemo: "黄三角=警告"
+    },
+    {
+      id: 137,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "禁令标志的外观特征是什么？",
+      options: ["黄底黑边三角形", "白底、红圈、红杠、黑图案的圆形", "蓝底白图案圆形", "棕底白字"],
+      answer: 1,
+      analysis: "禁令标志为<span class=\"key\">白底红圈红杠黑图案</span>，表示禁止或限制。",
+      tags: ["标志"],
+      mnemo: "白底红圈=禁令"
+    },
+    {
+      id: 138,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "指示标志的外观特征是什么？",
+      options: ["黄底黑边三角形", "白底红圈圆形", "蓝底白图案的圆形", "红底白字八角形"],
+      answer: 2,
+      analysis: "指示标志为<span class=\"key\">蓝底白图案的圆形</span>，指示允许的行为。",
+      tags: ["标志"],
+      mnemo: "蓝圆=指示"
+    },
+    {
+      id: 139,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "下列标志中，表示“停车让行”的是？",
+      options: ["八角形红底白字“停”", "倒三角形红边白底“让”", "圆形红圈白横杠", "黄底黑边三角形"],
+      answer: 0,
+      analysis: "<span class=\"key\">停车让行=八角形红底白字“停”</span>；减速让行为倒三角。",
+      tags: ["标志", "让行"],
+      mnemo: "八角是停，倒三角是让"
+    },
+    {
+      id: 140,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "减速让行标志的形状是？",
+      options: ["圆形红圈", "倒三角形红边白底", "八角形红底", "正方形蓝底"],
+      answer: 1,
+      analysis: "<span class=\"key\">减速让行=倒三角形红边白底“让”</span>。",
+      tags: ["标志", "让行"],
+      mnemo: "倒三角=减速让"
+    },
+    {
+      id: 141,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "蓝底、白字、红圆圈的标志表示什么？",
+      options: ["最高限速", "最低限速", "禁止通行", "解除限速"],
+      answer: 1,
+      analysis: "蓝底白字红圈为<span class=\"key\">最低限速</span>；红圈白字为最高限速。",
+      tags: ["标志", "限速"],
+      mnemo: "蓝底限速=最低"
+    },
+    {
+      id: 142,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "红圈、白底、红横杠的标志表示？",
+      options: ["禁止通行", "禁止驶入", "停车让行", "注意危险"],
+      answer: 0,
+      analysis: "<span class=\"key\">禁止通行=红圈白底红横杠</span>，禁止一切车辆和行人；禁止驶入为红底白横杠。",
+      tags: ["标志"],
+      mnemo: "圈白横杠=禁通行"
+    },
+    {
+      id: 143,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "道路中心黄色虚实线，车辆应如何通行？",
+      options: ["两侧均可越线", "实线一侧禁止越线，虚线一侧可越线", "两侧均禁止越线", "仅允许掉头"],
+      answer: 1,
+      analysis: "黄色<span class=\"key\">虚实线：实线侧禁越，虚线侧可越线超车/掉头</span>。",
+      tags: ["标线"],
+      mnemo: "实禁虚可"
+    },
+    {
+      id: 144,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "双黄实线的作用是什么？",
+      options: ["可临时越线", "禁止跨越对向车行道分界线", "仅供掉头", "停车线"],
+      answer: 1,
+      analysis: "双黄实线为<span class=\"key\">禁止跨越对向车行道分界线</span>，严禁压线。",
+      tags: ["标线"],
+      mnemo: "双黄=禁跨"
+    },
+    {
+      id: 145,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "路口导向白色实线，车辆可以压线变道吗？",
+      options: ["可以", "不得压线行驶/变道", "仅高峰禁", "仅白天禁"],
+      answer: 1,
+      analysis: "路口白色实线为<span class=\"key\">禁止标线，不得压线变道</span>。",
+      tags: ["标线"],
+      mnemo: "白实线=不变道"
+    },
+    {
+      id: 146,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "导流线区域，车辆可以压线行驶吗？",
+      options: ["可以借道", "禁止压线或越线行驶", "仅可临时", "可掉头"],
+      answer: 1,
+      analysis: "导流线为<span class=\"key\">禁止标线，不得压线或越线行驶</span>。",
+      tags: ["标线"],
+      mnemo: "导流线=禁压"
+    },
+    {
+      id: 147,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "网状线区域内，车辆可以停车等待吗？",
+      options: ["可以", "禁止在网内停车", "仅可临时", "仅夜间可"],
+      answer: 1,
+      analysis: "网状线<span class=\"key\">区域内禁止停车</span>，防堵。",
+      tags: ["标线"],
+      mnemo: "网格=禁停"
+    },
+    {
+      id: 148,
+      chapter: "交警手势",
+      type: "单选",
+      stem: "交警左臂由前向上直伸、掌心向前的手势表示？",
+      options: ["直行", "停止", "左转弯", "右转弯"],
+      answer: 1,
+      analysis: "左臂上举掌心向前为<span class=\"key\">停止信号</span>。",
+      tags: ["交警手势"],
+      mnemo: "举手=停"
+    },
+    {
+      id: 149,
+      chapter: "交警手势",
+      type: "单选",
+      stem: "交警两臂向两侧平伸、掌心向前的手势表示？",
+      options: ["停止", "直行", "左转", "右转"],
+      answer: 1,
+      analysis: "两臂平伸掌心向前为<span class=\"key\">直行信号</span>。",
+      tags: ["交警手势"],
+      mnemo: "平伸=直行"
+    },
+    {
+      id: 150,
+      chapter: "交警手势",
+      type: "单选",
+      stem: "交警右臂向前平伸、左手摆动，表示？",
+      options: ["左转弯", "右转弯", "直行", "变道"],
+      answer: 0,
+      analysis: "右臂平伸+左手摆动为<span class=\"key\">左转弯信号</span>。",
+      tags: ["交警手势"],
+      mnemo: "右手平伸左手摆=左转"
+    },
+    {
+      id: 151,
+      chapter: "交警手势",
+      type: "单选",
+      stem: "交警左臂向前平伸、右手摆动，表示？",
+      options: ["左转弯", "右转弯", "直行", "停止"],
+      answer: 1,
+      analysis: "左臂平伸+右手摆动为<span class=\"key\">右转弯信号</span>。",
+      tags: ["交警手势"],
+      mnemo: "左手平伸右手摆=右转"
+    },
+    {
+      id: 152,
+      chapter: "交警手势",
+      type: "单选",
+      stem: "交警右臂平伸、手掌左右摆动，表示？",
+      options: ["减速慢行", "变道", "停止", "直行"],
+      answer: 1,
+      analysis: "右臂平伸手掌左右摆动为<span class=\"key\">变道信号</span>。",
+      tags: ["交警手势"],
+      mnemo: "平伸摆手=变道"
+    },
+    {
+      id: 153,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "夜间在照明良好的路段行驶，应使用？",
+      options: ["远光灯", "近光灯", "关闭灯光", "双闪"],
+      answer: 1,
+      analysis: "照明良好用<span class=\"key\">近光灯</span>；无照明且对向无车才用远光。",
+      tags: ["灯光"],
+      mnemo: "有灯用近光"
+    },
+    {
+      id: 154,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "夜间通过急弯、坡路、拱桥时，应怎样使用灯光？",
+      options: ["持续远光", "交替使用远近光灯", "关闭灯光", "双闪"],
+      answer: 1,
+      analysis: "上述情形<span class=\"key\">交替使用远近光灯示意</span>。",
+      tags: ["灯光"],
+      mnemo: "险路闪远近"
+    },
+    {
+      id: 155,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "夜间机动车临时停车，应开启哪些灯光？",
+      options: ["前照灯", "示廓灯和后位灯", "远光灯", "全部灯光"],
+      answer: 1,
+      analysis: "夜间临时停车开<span class=\"key\">示廓灯+后位灯</span>，不开启前照灯。",
+      tags: ["灯光"],
+      mnemo: "夜停示廓位灯"
+    },
+    {
+      id: 156,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "机动车驶入隧道时，应开启？",
+      options: ["远光灯", "近光灯", "双闪", "关闭灯光"],
+      answer: 1,
+      analysis: "进隧道开<span class=\"key\">近光灯</span>，忌远光（反光刺眼）。",
+      tags: ["灯光"],
+      mnemo: "进隧道用近光"
+    },
+    {
+      id: 157,
+      chapter: "故障与灯光",
+      type: "单选",
+      stem: "机动车在道路上发生故障难以移动，应当怎样？",
+      options: ["开启危险报警闪光灯并放警告标志", "只打双闪即可", "直接推走", "关闭灯光"],
+      answer: 0,
+      analysis: "难移动应<span class=\"key\">持续开双闪+在车后放警告标志</span>（高速150米/普通50-100米）。",
+      tags: ["故障", "灯光"],
+      mnemo: "坏车：双闪+放牌"
+    },
+    {
+      id: 158,
+      chapter: "恶劣天气-雨天",
+      type: "单选",
+      stem: "雨天行车，下列做法正确的是？",
+      options: ["加速通过", "降低车速、加大车距、避免急刹", "急制动", "紧跟前车"],
+      answer: 1,
+      analysis: "雨天<span class=\"key\">降速、加大车距、忌急刹</span>（路面湿滑制动差）。",
+      tags: ["天气", "雨天"],
+      mnemo: "雨天慢远不急刹"
+    },
+    {
+      id: 159,
+      chapter: "恶劣天气-雨天",
+      type: "判断",
+      stem: "雨天涉水行驶发动机熄火后，应当立刻重新启动尽快驶离。",
+      options: ["正确", "错误"],
+      answer: 1,
+      analysis: "涉水熄火<span class=\"key\">不得重新启动</span>，防水倒灌发动机。",
+      tags: ["天气", "雨天"],
+      mnemo: "涉水熄火热不点"
+    },
+    {
+      id: 160,
+      chapter: "恶劣天气-冰雪",
+      type: "单选",
+      stem: "在冰雪路面上行车，应当？",
+      options: ["加速通过", "降速、加大车距、匀速、忌急转急刹", "急刹车", "紧跟前车"],
+      answer: 1,
+      analysis: "冰雪路面<span class=\"key\">慢、远、柔（忌急转向急制动）</span>。",
+      tags: ["天气", "冰雪"],
+      mnemo: "冰雪慢远柔"
+    },
+    {
+      id: 161,
+      chapter: "恶劣天气-泥泞",
+      type: "单选",
+      stem: "通过泥泞道路，应当？",
+      options: ["急加速冲过", "稳住方向、低速匀速", "急转向", "猛踩制动"],
+      answer: 1,
+      analysis: "泥泞路<span class=\"key\">稳住方向、低速匀速</span>，防侧滑。",
+      tags: ["天气", "泥泞"],
+      mnemo: "泥泞稳低速"
+    },
+    {
+      id: 162,
+      chapter: "载人规定",
+      type: "单选",
+      stem: "机动车载人，应当遵守什么规定？",
+      options: ["可超员10%", "不得超过核定人数", "儿童不计入", "后排可超"],
+      answer: 1,
+      analysis: "载人<span class=\"key\">不得超过核定人数</span>。",
+      tags: ["载人"],
+      mnemo: "载人不过核"
+    },
+    {
+      id: 163,
+      chapter: "载人规定",
+      type: "单选",
+      stem: "货运机动车车厢可以载客吗？",
+      options: ["可以", "禁止货运机动车载客", "可载作业人员", "可载儿童"],
+      answer: 1,
+      analysis: "<span class=\"key\">货运机动车禁止载客</span>（附载作业人员除外且需安全措施）。",
+      tags: ["载人", "货车"],
+      mnemo: "货车不载人"
+    },
+    {
+      id: 164,
+      chapter: "儿童与安全",
+      type: "单选",
+      stem: "关于儿童乘车，正确的是？",
+      options: ["可坐前排由成人抱", "未满12周岁不得坐前排，应使用儿童安全座椅", "无需系带", "坐副驾更安全"],
+      answer: 1,
+      analysis: "儿童<span class=\"key\">未满12周岁不坐前排，用安全座椅</span>；成人怀抱不安全。",
+      tags: ["儿童", "安全带"],
+      mnemo: "儿童坐后椅"
+    },
+    {
+      id: 165,
+      chapter: "安全带",
+      type: "判断",
+      stem: "驾驶机动车时，仅驾驶人和前排乘员需要系安全带，后排乘员可不系。",
+      options: ["正确", "错误"],
+      answer: 1,
+      analysis: "<span class=\"key\">驾驶人和全体乘员（含后排）都应系安全带</span>。",
+      tags: ["安全带"],
+      mnemo: "全车都系带"
+    },
+    {
+      id: 166,
+      chapter: "处罚-证件",
+      type: "单选",
+      stem: "将机动车交由未取得驾驶证的人驾驶的，对车主如何处罚？",
+      options: ["罚款", "吊销机动车驾驶证", "拘留", "警告"],
+      answer: 1,
+      analysis: "把车交无证者驾驶，<span class=\"key\">吊销车主驾驶证</span>。",
+      tags: ["处罚", "证件"],
+      mnemo: "交无证人=吊证"
+    },
+    {
+      id: 167,
+      chapter: "处罚-证件",
+      type: "单选",
+      stem: "驾驶证被吊销期间驾驶机动车，应如何处罚？",
+      options: ["警告", "罚款200-2000并可拘留15日以下", "只扣分", "不罚"],
+      answer: 1,
+      analysis: "吊销/暂扣期间驾车，<span class=\"key\">罚200-2000，可拘留15日以下</span>。",
+      tags: ["处罚", "证件"],
+      mnemo: "吊扣期开车=罚拘"
+    },
+    {
+      id: 168,
+      chapter: "处罚-逃逸",
+      type: "单选",
+      stem: "造成交通事故后逃逸，尚不构成犯罪的，应如何处罚？",
+      options: ["仅警告", "罚款200-2000、拘留15日以下、记12分", "吊销且终生禁驾", "不罚"],
+      answer: 1,
+      analysis: "逃逸未犯罪：<span class=\"key\">罚200-2000+拘留+记12分</span>；若犯罪则终生禁驾。",
+      tags: ["处罚", "逃逸"],
+      mnemo: "逃逸未罪=罚拘12"
+    },
+    {
+      id: 169,
+      chapter: "处罚-酒驾",
+      type: "单选",
+      stem: "因饮酒后驾驶被处罚，再次饮酒后驾驶的，应如何？",
+      options: ["警告", "拘留、罚款、吊销驾驶证", "只罚款", "不罚"],
+      answer: 1,
+      analysis: "再次饮酒驾驶<span class=\"key\">拘留+罚款+吊销</span>。",
+      tags: ["处罚", "酒驾"],
+      mnemo: "再饮驾=拘吊"
+    },
+    {
+      id: 170,
+      chapter: "处罚-号牌",
+      type: "单选",
+      stem: "伪造、变造机动车牌证，应如何处罚？",
+      options: ["警告", "收缴、拘留、罚款、记12分", "只扣分", "不罚"],
+      answer: 1,
+      analysis: "伪造变造牌证<span class=\"key\">收缴+拘留+罚款+记12分</span>。",
+      tags: ["处罚", "号牌"],
+      mnemo: "伪造牌证=收拘罚12"
+    },
+    {
+      id: 171,
+      chapter: "处罚-证件",
+      type: "单选",
+      stem: "机动车未放置检验合格标志、保险标志，应如何？",
+      options: ["不罚", "警告或20-200罚款，可扣留机动车", "只扣分", "吊销"],
+      answer: 1,
+      analysis: "未放置检验/保险标志<span class=\"key\">警告或20-200罚款，可扣留车辆</span>。",
+      tags: ["证件", "处罚"],
+      mnemo: "无标志=罚扣"
+    },
+    {
+      id: 172,
+      chapter: "证件-有效期",
+      type: "单选",
+      stem: "初次申领的机动车驾驶证有效期为？",
+      options: ["1年", "6年", "10年", "长期"],
+      answer: 1,
+      analysis: "初次申领<span class=\"key\">有效期6年</span>；无满分换10年，再无满分换长期。",
+      tags: ["证件", "年龄"],
+      mnemo: "初领6年"
+    },
+    {
+      id: 173,
+      chapter: "记分",
+      type: "单选",
+      stem: "机动车驾驶证记分周期为？",
+      options: ["6个月", "12个月", "24个月", "3个月"],
+      answer: 1,
+      analysis: "记分周期<span class=\"key\">12个月</span>，从领证日起算。",
+      tags: ["记分"],
+      mnemo: "记分管12月"
+    },
+    {
+      id: 174,
+      chapter: "记分-处罚",
+      type: "单选",
+      stem: "一个记分周期内累积记分达到12分，应当？",
+      options: ["直接重考全科", "参加学习并考试", "不处理", "罚款了事"],
+      answer: 1,
+      analysis: "满12分<span class=\"key\">扣留驾驶证，参加学习并考试</span>合格后发还。",
+      tags: ["记分", "处罚"],
+      mnemo: "12分=学考"
+    },
+    {
+      id: 175,
+      chapter: "高速公路-限速",
+      type: "单选",
+      stem: "小型客车在高速公路上最高车速不得超过？",
+      options: ["100公里/小时", "120公里/小时", "140公里/小时", "90公里/小时"],
+      answer: 1,
+      analysis: "小型客车高速<span class=\"key\">最高120</span>，最低60；其他车最高100。",
+      tags: ["高速公路", "限速"],
+      mnemo: "小车高速顶120"
+    },
+    {
+      id: 176,
+      chapter: "高速公路-限速",
+      type: "单选",
+      stem: "高速公路同方向有2条车道，左侧车道最低车速为？",
+      options: ["60", "100", "90", "110"],
+      answer: 1,
+      analysis: "2车道左侧最低<span class=\"key\">100</span>；3车道左侧110。",
+      tags: ["高速公路", "限速"],
+      mnemo: "2道左最低100"
+    },
+    {
+      id: 177,
+      chapter: "高速公路-驶离",
+      type: "单选",
+      stem: "机动车驶离高速公路时，应当？",
+      options: ["开左转向灯", "开启右转向灯，进入减速车道", "直接停车", "倒车回去"],
+      answer: 1,
+      analysis: "驶离高速<span class=\"key\">开右转向灯，进入减速车道</span>。",
+      tags: ["高速公路"],
+      mnemo: "离高速右灯减速"
+    },
+    {
+      id: 178,
+      chapter: "高速公路-出口",
+      type: "判断",
+      stem: "在高速公路上错过出口，可以紧急停车后倒车回原出口。",
+      options: ["正确", "错误"],
+      answer: 1,
+      analysis: "错过出口<span class=\"key\">继续到下一出口</span>，严禁倒车/掉头/逆行。",
+      tags: ["高速公路"],
+      mnemo: "错过继续下一口"
+    },
+    {
+      id: 179,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "下列哪种情形应使用危险报警闪光灯（双闪）？",
+      options: ["正常行驶", "故障停车/能见度极低/被牵引", "超车", "会车"],
+      answer: 1,
+      analysis: "双闪用于<span class=\"key\">故障停车、能见度极低、被牵引</span>等。",
+      tags: ["灯光"],
+      mnemo: "双闪=坏/雾/牵引"
+    },
+    {
+      id: 180,
+      chapter: "应急处置-火灾",
+      type: "单选",
+      stem: "车辆燃油着火，下列做法正确的是？",
+      options: ["用水泼", "用灭火器或沙土覆盖", "扇风助燃", "开引擎盖猛吹"],
+      answer: 1,
+      analysis: "燃油着火<span class=\"key\">用灭火器/沙土覆盖，不可用水</span>。",
+      tags: ["应急处置", "火灾"],
+      mnemo: "油火用灭沙不用水"
+    },
+    {
+      id: 181,
+      chapter: "证件-年龄",
+      type: "单选",
+      stem: "申请小型汽车准驾车型驾驶证，最低年龄要求是？",
+      options: ["16周岁", "18周岁", "20周岁", "22周岁"],
+      answer: 1,
+      analysis: "小型汽车驾驶证最低年龄<span class=\"key\">18周岁以上</span>（无上限，70岁以上需年审）。",
+      tags: ["年龄", "证件"],
+      mnemo: "小车18起"
+    },
+    {
+      id: 182,
+      chapter: "实习期",
+      type: "单选",
+      stem: "实习期驾驶人在车身后部应当怎样？",
+      options: ["粘贴或悬挂统一式样实习标志", "无需任何标识", "贴装饰贴纸", "挂红布"],
+      answer: 0,
+      analysis: "实习期应在车身后部<span class=\"key\">粘贴/悬挂统一式样实习标志</span>。",
+      tags: ["实习期"],
+      mnemo: "实习贴标"
+    },
+    {
+      id: 183,
+      chapter: "实习期",
+      type: "单选",
+      stem: "实习期驾驶人不得驾驶下列哪类车辆？",
+      options: ["小型汽车", "公共汽车、营运客车、危险品运输车", "私家车", "电动汽车"],
+      answer: 1,
+      analysis: "实习期<span class=\"key\">不得驾驶公共汽车、营运客车、执行任务特种车、危险品车</span>。",
+      tags: ["实习期"],
+      mnemo: "实习不碰营运危化"
+    },
+    {
+      id: 184,
+      chapter: "证件-变更",
+      type: "单选",
+      stem: "驾驶人联系电话、住址等信息发生变化，应当如何？",
+      options: ["不必管", "在30日内到车管所申请换证", "等换证时再说", "网上随便改"],
+      answer: 1,
+      analysis: "信息变更应<span class=\"key\">30日内申请换证</span>。",
+      tags: ["证件"],
+      mnemo: "信息变30换"
+    },
+    {
+      id: 185,
+      chapter: "证件-补领",
+      type: "单选",
+      stem: "驾驶证遗失，应当？",
+      options: ["登报声明后补", "向核发地车管所申请补领", "不用补可用复印件", "挂失即可"],
+      answer: 1,
+      analysis: "驾驶证遗失<span class=\"key\">向核发地车管所申请补领</span>。",
+      tags: ["证件"],
+      mnemo: "丢了补领"
+    },
+    {
+      id: 186,
+      chapter: "机动车登记",
+      type: "单选",
+      stem: "机动车上道路行驶前，应当？",
+      options: ["直接开", "经公安机关交通管理部门登记、取得牌证", "买保险即可", "贴膜即可"],
+      answer: 1,
+      analysis: "机动车应<span class=\"key\">登记取得号牌/行驶证</span>后方可上路。",
+      tags: ["证件"],
+      mnemo: "上车先登记"
+    },
+    {
+      id: 187,
+      chapter: "机动车登记",
+      type: "单选",
+      stem: "改变车身颜色、更换发动机等，应当？",
+      options: ["直接改", "申请变更登记", "不用管", "卖时再办"],
+      answer: 1,
+      analysis: "变更车身颜色/发动机等应<span class=\"key\">申请变更登记</span>。",
+      tags: ["证件"],
+      mnemo: "改装要变更"
+    },
+    {
+      id: 188,
+      chapter: "机动车检验",
+      type: "单选",
+      stem: "机动车应当怎样进行安全技术检验？",
+      options: ["不用检", "按规定的期限（年检）进行检验", "坏了再检", "卖时检"],
+      answer: 1,
+      analysis: "机动车应<span class=\"key\">按期限参加安全技术检验（年检）</span>。",
+      tags: ["证件"],
+      mnemo: "按期年检"
+    },
+    {
+      id: 189,
+      chapter: "机动车检验",
+      type: "单选",
+      stem: "关于小型非营运载客汽车检验，正确的是？",
+      options: ["每年上线", "注册登记6年内免予上线检验", "永不检", "每2年上线"],
+      answer: 1,
+      analysis: "小微型非营运客车<span class=\"key\">6年内免上线检验</span>（仍需申领检验标志）。",
+      tags: ["证件"],
+      mnemo: "新车6年免上线"
+    },
+    {
+      id: 190,
+      chapter: "保险",
+      type: "单选",
+      stem: "机动车上路，应当投保哪种保险？",
+      options: ["商业险", "机动车交通事故责任强制保险(交强险)", "人身意外险", "不用保"],
+      answer: 1,
+      analysis: "机动车<span class=\"key\">必须投保交强险</span>（商业险自愿）。",
+      tags: ["保险"],
+      mnemo: "强制交强"
+    },
+    {
+      id: 191,
+      chapter: "报废-处罚",
+      type: "单选",
+      stem: "驾驶拼装的机动车上道路行驶，会怎样？",
+      options: ["警告", "收缴强制报废+罚款+吊销驾驶证", "只罚款", "不罚"],
+      answer: 1,
+      analysis: "拼装/已达报废标准车<span class=\"key\">收缴强制报废+罚款+吊销</span>。",
+      tags: ["报废", "处罚"],
+      mnemo: "拼装同报废"
+    },
+    {
+      id: 192,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "起步、变更车道、超车、靠边停车、掉头、转弯，应当怎样使用转向灯？",
+      options: ["事后打", "提前开启转向灯", "不用打", "按喇叭代替"],
+      answer: 1,
+      analysis: "上述操作应<span class=\"key\">提前开启转向灯</span>示意。",
+      tags: ["灯光"],
+      mnemo: "动方向先打灯"
+    },
+    {
+      id: 193,
+      chapter: "超车",
+      type: "单选",
+      stem: "超车时，应当从被超车的哪一侧超越？",
+      options: ["右侧", "左侧", "哪侧都行", "前方"],
+      answer: 1,
+      analysis: "超车应<span class=\"key\">从左侧超越</span>（禁止右侧超车）。",
+      tags: ["超车"],
+      mnemo: "超车走左"
+    },
+    {
+      id: 194,
+      chapter: "超车",
+      type: "单选",
+      stem: "下列哪些路段不得超车？",
+      options: ["直路", "交叉路口、人行横道、弯道、陡坡、隧道、窄桥", "高速", "空旷路"],
+      answer: 1,
+      analysis: "<span class=\"key\">交叉路口/人行横道/弯道/陡坡/隧道/窄桥不得超车</span>。",
+      tags: ["超车"],
+      mnemo: "六处不超"
+    },
+    {
+      id: 195,
+      chapter: "掉头",
+      type: "单选",
+      stem: "下列哪种地点不得掉头？",
+      options: ["空旷路", "有禁止掉头标志/标线、铁路道口、桥梁、急弯、隧道、人行横道", "直路", "小区内"],
+      answer: 1,
+      analysis: "<span class=\"key\">禁掉头标志/铁路道口/桥梁/急弯/隧道/人行横道不得掉头</span>。",
+      tags: ["掉头"],
+      mnemo: "掉头六不宜"
+    },
+    {
+      id: 196,
+      chapter: "倒车",
+      type: "单选",
+      stem: "不得在下列哪些地点倒车？",
+      options: ["停车场", "铁路道口、交叉路口、单行路、桥梁、急弯、陡坡、隧道", "小区", "车库"],
+      answer: 1,
+      analysis: "<span class=\"key\">铁路道口/交叉路口/单行路/桥梁/急弯/陡坡/隧道不得倒车</span>。",
+      tags: ["倒车"],
+      mnemo: "倒车上七禁"
+    },
+    {
+      id: 197,
+      chapter: "停车",
+      type: "单选",
+      stem: "路边临时停车，车身右侧距道路边缘不得超过？",
+      options: ["10厘米", "30厘米", "50厘米", "1米"],
+      answer: 1,
+      analysis: "靠边停车车身距边缘<span class=\"key\">≤30厘米</span>。",
+      tags: ["停车"],
+      mnemo: "靠边30内"
+    },
+    {
+      id: 198,
+      chapter: "停车",
+      type: "单选",
+      stem: "机动车在道路上临时停车后，应当？",
+      options: ["直接走人", "拉紧手刹、关闭电源、锁好车门", "不拉手刹", "开窗睡觉"],
+      answer: 1,
+      analysis: "停车后<span class=\"key\">拉紧手刹、关闭电源</span>。",
+      tags: ["停车"],
+      mnemo: "停后拉手刹"
+    },
+    {
+      id: 199,
+      chapter: "限速",
+      type: "单选",
+      stem: "没有中心线的城市道路/公路，最高时速分别为？",
+      options: ["30/40", "50/70", "60/80", "20/30"],
+      answer: 0,
+      analysis: "无中心线：<span class=\"key\">城市30、公路40</span>。",
+      tags: ["限速"],
+      mnemo: "无中城30公40"
+    },
+    {
+      id: 200,
+      chapter: "限速",
+      type: "单选",
+      stem: "同方向只有1条机动车道的城市道路/公路，最高时速分别为？",
+      options: ["50/70", "30/40", "60/80", "40/60"],
+      answer: 0,
+      analysis: "单车道：<span class=\"key\">城市50、公路70</span>。",
+      tags: ["限速"],
+      mnemo: "单车城50公70"
+    },
+    {
+      id: 201,
+      chapter: "限速",
+      type: "单选",
+      stem: "通过铁路道口、急弯路、窄路、掉头、下陡坡时，最高时速不超过？",
+      options: ["30公里", "50公里", "60公里", "40公里"],
+      answer: 0,
+      analysis: "上述特殊路段最高<span class=\"key\">30公里/小时</span>。",
+      tags: ["限速"],
+      mnemo: "特路30顶"
+    },
+    {
+      id: 202,
+      chapter: "高速公路-车距",
+      type: "单选",
+      stem: "高速公路上车速超过100km/h，应与前车保持什么车距？",
+      options: ["≥50米", "≥100米", "≥30米", "≥200米"],
+      answer: 1,
+      analysis: "车速>100时车距<span class=\"key\">≥100米</span>；<100时≥50米。",
+      tags: ["高速公路", "车距"],
+      mnemo: "百速百米距"
+    },
+    {
+      id: 203,
+      chapter: "高速公路-驶入",
+      type: "单选",
+      stem: "从匝道驶入高速公路，应当？",
+      options: ["直接并入", "开启左转向灯，经加速车道提速后并入", "逆行进入", "停车看"],
+      answer: 1,
+      analysis: "入高速<span class=\"key\">开左转向灯，经加速车道提速后并入</span>。",
+      tags: ["高速公路"],
+      mnemo: "入高速左灯加速"
+    },
+    {
+      id: 204,
+      chapter: "高速公路-应急",
+      type: "单选",
+      stem: "高速公路应急车道可以用于？",
+      options: ["赶时间超车", "仅发生故障/事故时临时停放", "长时间停车休息", "行车道"],
+      answer: 1,
+      analysis: "应急车道<span class=\"key\">仅限故障/事故临时停放</span>，不得正常行驶。",
+      tags: ["高速公路", "应急车道"],
+      mnemo: "应急只救急"
+    },
+    {
+      id: 205,
+      chapter: "让行-文明",
+      type: "单选",
+      stem: "驾驶机动车行经学校、幼儿园门前时，应当？",
+      options: ["鸣喇叭催促", "减速慢行，注意儿童", "加速通过", "不减速"],
+      answer: 1,
+      analysis: "行经学校/幼儿园<span class=\"key\">减速慢行、避让儿童</span>。",
+      tags: ["让行", "文明"],
+      mnemo: "校门慢避童"
+    },
+    {
+      id: 206,
+      chapter: "让行",
+      type: "单选",
+      stem: "遇执行紧急任务的警车、消防车、救护车、工程救险车，应当？",
+      options: ["抢行", "主动让行", "并行", "别车"],
+      answer: 1,
+      analysis: "特种车执行任务<span class=\"key\">其他车辆应当让行</span>。",
+      tags: ["让行"],
+      mnemo: "特种车让行"
+    },
+    {
+      id: 207,
+      chapter: "铁路道口",
+      type: "单选",
+      stem: "通过铁路道口，正确的做法是？",
+      options: ["抢行", "一停二看三通过，无人看守遇报警停车", "快速冲过", "鸣笛即过"],
+      answer: 1,
+      analysis: "铁路道口<span class=\"key\">一停二看三通过</span>；无人看守遇报警立即停车。",
+      tags: ["铁路道口"],
+      mnemo: "铁路一停二看"
+    },
+    {
+      id: 208,
+      chapter: "信号灯-交警",
+      type: "单选",
+      stem: "遇有交通警察现场指挥与交通信号灯不一致时，应当？",
+      options: ["按信号灯", "按交警指挥", "各凭自觉", "按导航"],
+      answer: 1,
+      analysis: "<span class=\"key\">交警指挥优先于信号灯</span>。",
+      tags: ["信号灯", "交警"],
+      mnemo: "交警压信号"
+    },
+    {
+      id: 209,
+      chapter: "信号灯",
+      type: "单选",
+      stem: "绿灯亮时，车辆应当？",
+      options: ["停住", "准许通行，但转弯让直行/让行", "抢黄灯", "随意"],
+      answer: 1,
+      analysis: "绿灯<span class=\"key\">准许通行</span>，但转弯车让直行、让行人。",
+      tags: ["信号灯"],
+      mnemo: "绿灯行让直"
+    },
+    {
+      id: 210,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "黄底黑边三角形、图案为奔跑儿童的标志表示？",
+      options: ["注意行人", "注意儿童", "学校", "禁止儿童"],
+      answer: 1,
+      analysis: "<span class=\"key\">注意儿童</span>警告标志，提醒减速避让孩子。",
+      tags: ["标志"],
+      mnemo: "童标=注意童"
+    },
+    {
+      id: 211,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "黄三角、图案为红绿灯的标志表示？",
+      options: ["注意信号灯", "直行", "停车", "限速"],
+      answer: 0,
+      analysis: "<span class=\"key\">注意信号灯</span>警告标志。",
+      tags: ["标志"],
+      mnemo: "灯标=注意灯"
+    },
+    {
+      id: 212,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "红圈白底红杠、图案为左弯箭头的标志表示？",
+      options: ["禁止左转弯", "允许左转", "直行", "掉头"],
+      answer: 0,
+      analysis: "<span class=\"key\">禁止左转弯</span>禁令标志。",
+      tags: ["标志"],
+      mnemo: "禁左=红圈左箭"
+    },
+    {
+      id: 213,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "红圈白底、图案为掉头箭头的标志表示？",
+      options: ["允许掉头", "禁止掉头", "直行", "左转"],
+      answer: 1,
+      analysis: "<span class=\"key\">禁止掉头</span>禁令标志。",
+      tags: ["标志"],
+      mnemo: "禁掉=红圈掉箭"
+    },
+    {
+      id: 214,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "红圈白底、图案为超车箭头的标志表示？",
+      options: ["允许超车", "禁止超车", "解除超车", "减速"],
+      answer: 1,
+      analysis: "<span class=\"key\">禁止超车</span>禁令标志（解除超车为白底黑圈）。",
+      tags: ["标志"],
+      mnemo: "禁超=红圈超箭"
+    },
+    {
+      id: 215,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "白底黑圈黑字、划斜杠的标志表示？",
+      options: ["最高限速", "解除限速", "最低限速", "禁止通行"],
+      answer: 1,
+      analysis: "<span class=\"key\">解除限速</span>标志（白底黑圈斜杠）。",
+      tags: ["标志"],
+      mnemo: "斜杠=解限速"
+    },
+    {
+      id: 216,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "蓝底白图案、图案为直行箭头的标志表示？",
+      options: ["允许直行", "禁止直行", "左转", "掉头"],
+      answer: 0,
+      analysis: "<span class=\"key\">直行</span>指示标志。",
+      tags: ["标志"],
+      mnemo: "蓝直=可直"
+    },
+    {
+      id: 217,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "蓝底白图案、图案为单向箭头的标志表示？",
+      options: ["单行路", "双行路", "公交道", "步行"],
+      answer: 0,
+      analysis: "<span class=\"key\">单行路</span>指示标志，只准单向行驶。",
+      tags: ["标志"],
+      mnemo: "蓝单=单行"
+    },
+    {
+      id: 218,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "蓝底白图案、图案为行人行走的标志表示？",
+      options: ["人行横道", "步行区", "注意行人", "禁止行人"],
+      answer: 1,
+      analysis: "<span class=\"key\">步行</span>标志，表示该区段只准步行。",
+      tags: ["标志"],
+      mnemo: "蓝步=步行区"
+    },
+    {
+      id: 219,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "蓝底白图案、图案为公交车的标志表示？",
+      options: ["公交车专用车道", "私家车车道", "出租车道", "非机动车道"],
+      answer: 0,
+      analysis: "<span class=\"key\">公交专用车道</span>标志，时段内社会车禁入。",
+      tags: ["标志"],
+      mnemo: "蓝公=公交道"
+    },
+    {
+      id: 220,
+      chapter: "交通标志",
+      type: "单选",
+      stem: "蓝底(普通)或绿底(高速)、白字的标志属于？",
+      options: ["警告标志", "指路标志", "禁令标志", "旅游标志"],
+      answer: 1,
+      analysis: "<span class=\"key\">指路标志</span>：蓝底(普通)/绿底(高速)白字，指示地名方向。",
+      tags: ["标志"],
+      mnemo: "蓝绿字=指路"
+    },
+    {
+      id: 221,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "道路中心黄色虚线，表示？",
+      options: ["禁止越线", "对向分隔，安全时可越线超车/掉头", "同向分隔", "停车线"],
+      answer: 1,
+      analysis: "黄色虚线为<span class=\"key\">对向分隔，可越线超车/掉头</span>（安全时）。",
+      tags: ["标线"],
+      mnemo: "黄虚可对越"
+    },
+    {
+      id: 222,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "同向车道之间的白色虚线，表示？",
+      options: ["禁止变道", "准许同向车辆越线变道", "停车线", "停止线"],
+      answer: 1,
+      analysis: "白色虚线<span class=\"key\">准许同向车辆变道</span>。",
+      tags: ["标线"],
+      mnemo: "白虚可变道"
+    },
+    {
+      id: 223,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "路口白色实线横条是什么标线？",
+      options: ["人行横道线", "停止线", "导向线", "中心圈"],
+      answer: 1,
+      analysis: "<span class=\"key\">停止线</span>：红灯亮时车辆停在线上及以外。",
+      tags: ["标线"],
+      mnemo: "白横=停止线"
+    },
+    {
+      id: 224,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "道路上平行白色条纹线（斑马线）是？",
+      options: ["停止线", "人行横道线", "导向箭头", "减速带"],
+      answer: 1,
+      analysis: "<span class=\"key\">人行横道线（斑马线）</span>，行经须让行。",
+      tags: ["标线"],
+      mnemo: "斑马=人横道"
+    },
+    {
+      id: 225,
+      chapter: "交通标线",
+      type: "单选",
+      stem: "路口导向车道内的白色箭头表示？",
+      options: ["装饰", "按箭头指示方向行驶", "随意走", "停车"],
+      answer: 1,
+      analysis: "<span class=\"key\">导向车道线</span>：按箭头方向进入对应车道。",
+      tags: ["标线"],
+      mnemo: "导向按箭走"
+    },
+    {
+      id: 226,
+      chapter: "让行",
+      type: "单选",
+      stem: "在狭窄路段会车，有障碍的一方应当？",
+      options: ["抢先过", "让无障碍的一方先行", "并行", "鸣笛抢"],
+      answer: 1,
+      analysis: "会车有障碍，<span class=\"key\">有障碍一方让无障碍一方</span>先行。",
+      tags: ["让行"],
+      mnemo: "有障让无障"
+    },
+    {
+      id: 227,
+      chapter: "让行",
+      type: "单选",
+      stem: "在狭窄坡路会车，应当？",
+      options: ["下坡车让上坡车（上坡难起步）", "上坡让下坡", "平行", "抢行"],
+      answer: 0,
+      analysis: "坡路会车<span class=\"key\">上坡一方先行</span>；下坡已至中途则下坡先行。",
+      tags: ["让行"],
+      mnemo: "坡会山上先"
+    },
+    {
+      id: 228,
+      chapter: "让行",
+      type: "单选",
+      stem: "在狭窄山路、窄桥会车，应当？",
+      options: ["靠左抢", "靠右减速慢行，不靠山体一侧让靠山体一侧", "并排", "加速"],
+      answer: 1,
+      analysis: "窄路会车<span class=\"key\">靠右慢行；不靠山体一侧让靠山体一侧</span>。",
+      tags: ["让行"],
+      mnemo: "窄路靠右让"
+    },
+    {
+      id: 229,
+      chapter: "故障-牵引",
+      type: "单选",
+      stem: "被牵引的故障车，下列规定正确的是？",
+      options: ["可载亲友", "应开启危险报警闪光灯，不得载人", "开远光", "高速拖行"],
+      answer: 1,
+      analysis: "被牵引车<span class=\"key\">开双闪、不得载人、限速30</span>。",
+      tags: ["故障", "牵引"],
+      mnemo: "被拖开双闪不载人"
+    },
+    {
+      id: 230,
+      chapter: "载物",
+      type: "单选",
+      stem: "机动车载物，关于高度宽度正确的是？",
+      options: ["可超车厢", "载物高度宽度不得超出车厢", "越高越好", "无要求"],
+      answer: 1,
+      analysis: "载物<span class=\"key\">高度/宽度不得超出车厢</span>（高度从地面≤4米）。",
+      tags: ["载物"],
+      mnemo: "载物不出厢"
+    },
+    {
+      id: 231,
+      chapter: "载物",
+      type: "单选",
+      stem: "载客汽车车顶行李架载货，高度从车顶起不得超过？",
+      options: ["0.5米", "1米", "1.5米", "2米"],
+      answer: 0,
+      analysis: "车顶行李架载货<span class=\"key\">从车顶起≤0.5米</span>。",
+      tags: ["载人", "载物"],
+      mnemo: "顶架半米"
+    },
+    {
+      id: 232,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "夜间同方向跟车行驶，应使用？",
+      options: ["远光灯", "近光灯", "双闪", "关闭灯"],
+      answer: 1,
+      analysis: "夜间跟车<span class=\"key\">用近光灯</span>，防炫前车。",
+      tags: ["灯光"],
+      mnemo: "夜跟近光"
+    },
+    {
+      id: 233,
+      chapter: "灯光使用-天气",
+      type: "单选",
+      stem: "雾天跟车行驶，应当？",
+      options: ["紧跟前车", "开雾灯近光、低速加大车距", "用远光", "鸣笛替灯"],
+      answer: 1,
+      analysis: "雾天<span class=\"key\">开雾灯近光、低速大车距</span>。",
+      tags: ["灯光", "天气"],
+      mnemo: "雾跟雾灯远距"
+    },
+    {
+      id: 234,
+      chapter: "天气-雨天",
+      type: "单选",
+      stem: "雨天跟车行驶，应当注意？",
+      options: ["正常跟车", "加大车距，路面湿滑制动距离长", "紧跟", "加速"],
+      answer: 1,
+      analysis: "雨天<span class=\"key\">加大车距</span>（湿滑制动距离延长）。",
+      tags: ["天气", "雨天"],
+      mnemo: "雨跟加距"
+    },
+    {
+      id: 235,
+      chapter: "天气-涉水",
+      type: "单选",
+      stem: "通过漫水桥、漫水路面，应当？",
+      options: ["加速冲过", "低速匀速通过", "停车", "倒车"],
+      answer: 1,
+      analysis: "漫水路段<span class=\"key\">低速匀速</span>，防水滑失控。",
+      tags: ["天气", "涉水"],
+      mnemo: "漫水慢匀速"
+    },
+    {
+      id: 236,
+      chapter: "载物",
+      type: "单选",
+      stem: "关于载物长度，正确的是？",
+      options: ["可无限长", "前端不超出车厢，后端不超出车身", "越长越好", "只限高度"],
+      answer: 1,
+      analysis: "载物长度<span class=\"key\">前端不超保险杠、后端不超车身</span>。",
+      tags: ["载物"],
+      mnemo: "货长不出车"
+    },
+    {
+      id: 237,
+      chapter: "证件-处罚",
+      type: "单选",
+      stem: "持大中型客货车驾驶证，逾期未审验仍驾车，会？",
+      options: ["不罚", "处200元罚款", "吊销", "拘留"],
+      answer: 1,
+      analysis: "逾期未审验仍驾车<span class=\"key\">处200元罚款</span>。",
+      tags: ["证件", "处罚"],
+      mnemo: "未审罚200"
+    },
+    {
+      id: 238,
+      chapter: "记分",
+      type: "单选",
+      stem: "一个记分周期内记分未满12分且已缴纳罚款，记分如何处理？",
+      options: ["转入下一周期", "周期结束自动清除", "永久保留", "加倍"],
+      answer: 1,
+      analysis: "<span class=\"key\">记满12分以下且已缴罚款，周期结束自动清除</span>。",
+      tags: ["记分"],
+      mnemo: "未满12清"
+    },
+    {
+      id: 239,
+      chapter: "记分-处罚",
+      type: "单选",
+      stem: "代替实际驾驶人接受交通违法处罚记分并牟取经济利益（买分卖分），会？",
+      options: ["不罚", "依法处罚（属违法行为）", "鼓励", "只警告"],
+      answer: 1,
+      analysis: "<span class=\"key\">买分卖分属违法</span>，将受处罚。",
+      tags: ["记分", "处罚"],
+      mnemo: "买分卖分违法"
+    },
+    {
+      id: 240,
+      chapter: "灯光-文明",
+      type: "单选",
+      stem: "在禁止鸣喇叭的区域、路段，应当？",
+      options: ["随意鸣", "不得鸣喇叭", "长鸣", "夜间必鸣"],
+      answer: 1,
+      analysis: "<span class=\"key\">禁止鸣喇叭区域不得鸣喇叭</span>。",
+      tags: ["灯光", "文明"],
+      mnemo: "禁鸣不鸣"
+    },
+    {
+      id: 241,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "夜间在允许临时停车的路段停车，应开启？",
+      options: ["前照灯", "示廓灯和后位灯", "远光灯", "双闪常开"],
+      answer: 1,
+      analysis: "夜间临停开<span class=\"key\">示廓灯+后位灯</span>（不亮前照灯）。",
+      tags: ["灯光"],
+      mnemo: "夜停示廓位"
+    },
+    {
+      id: 242,
+      chapter: "标线-信号灯",
+      type: "单选",
+      stem: "左转弯待转区，正确的做法是？",
+      options: ["直行绿灯即可进入待转区", "红灯直接进入", "随意", "禁止进"],
+      answer: 0,
+      analysis: "<span class=\"key\">直行绿灯亮时可进入左转待转区</span>。",
+      tags: ["标线", "信号灯"],
+      mnemo: "直绿进待转"
+    },
+    {
+      id: 243,
+      chapter: "文明驾驶",
+      type: "单选",
+      stem: "变更车道时，错误做法是？",
+      options: ["提前开转向灯", "影响相关车道车辆正常行驶", "观察后视镜", "确认安全"],
+      answer: 1,
+      analysis: "变道<span class=\"key\">不得影响其他车辆正常行驶</span>，须提前打灯观察。",
+      tags: ["文明"],
+      mnemo: "变道不扰人"
+    },
+    {
+      id: 244,
+      chapter: "倒车",
+      type: "单选",
+      stem: "倒车时，应当？",
+      options: ["猛倒", "察明车后情况、确认安全、必要时下车察明", "只看后视镜不回头", "加速倒"],
+      answer: 1,
+      analysis: "倒车应<span class=\"key\">察明后方、确认安全</span>，必要时下车查看。",
+      tags: ["倒车"],
+      mnemo: "倒车先看后"
+    },
+    {
+      id: 245,
+      chapter: "文明驾驶",
+      type: "单选",
+      stem: "驾驶机动车驶近急弯、坡道顶端，应当？",
+      options: ["加速通过", "减速鸣喇叭、靠右行", "占对向道", "不减速"],
+      answer: 1,
+      analysis: "急弯/坡顶<span class=\"key\">减速、鸣喇叭、靠右</span>，防会车碰撞。",
+      tags: ["文明"],
+      mnemo: "急弯减速鸣"
+    },
+    {
+      id: 246,
+      chapter: "让行",
+      type: "单选",
+      stem: "遇盲人或行动不便的行人，应当？",
+      options: ["鸣笛驱赶", "减速避让、停车让行", "绕行", "不理"],
+      answer: 1,
+      analysis: "遇盲人<span class=\"key\">减速避让、停车让行</span>。",
+      tags: ["让行"],
+      mnemo: "盲人必让"
+    },
+    {
+      id: 247,
+      chapter: "保险-事故",
+      type: "单选",
+      stem: "机动车事故造成人身伤亡、财产损失，由谁赔偿？",
+      options: ["驾驶人自付", "保险公司在交强险限额内赔，不足由责任人承担", "不管", "国家"],
+      answer: 1,
+      analysis: "先由<span class=\"key\">交强险限额内赔，不足由责任人承担</span>。",
+      tags: ["保险", "事故"],
+      mnemo: "先交强后责任"
+    },
+    {
+      id: 248,
+      chapter: "事故处理",
+      type: "单选",
+      stem: "仅造成轻微财产损失、事实清楚的事故，应当？",
+      options: ["原地争吵", "拍照后撤离协商或报警", "不管走人", "私了不报"],
+      answer: 1,
+      analysis: "轻微事故<span class=\"key\">先撤离再协商/报警</span>，防堵塞。",
+      tags: ["事故"],
+      mnemo: "小事故先撤"
+    },
+    {
+      id: 249,
+      chapter: "处罚-号牌",
+      type: "单选",
+      stem: "使用伪造的检验合格标志，会？",
+      options: ["不罚", "收缴+罚款+拘留", "只警告", "扣分"],
+      answer: 1,
+      analysis: "使用伪造检验/保险标志<span class=\"key\">收缴+罚款+拘留</span>。",
+      tags: ["处罚", "号牌"],
+      mnemo: "伪造标志同罚"
+    },
+    {
+      id: 250,
+      chapter: "车距",
+      type: "单选",
+      stem: "跟车行驶，应当保持？",
+      options: ["越近越好", "足以采取紧急制动的安全距离", "固定5米", "贴着开"],
+      answer: 1,
+      analysis: "跟车应保持<span class=\"key\">足以紧急制动的安全距离</span>。",
+      tags: ["车距"],
+      mnemo: "跟车留刹距"
+    },
+    {id:251,chapter:"交通标志",type:"单选",stem:"黄底黑边三角形、图案为行走人形的标志表示？",options:["注意儿童","注意行人","人行横道","步行"],answer:1,analysis:"<span class=\"key\">注意行人</span>警告标志。",tags:["标志"],mnemo:"黄三角行人=注意人"},
+    {id:252,chapter:"交通标志",type:"单选",stem:"黄底黑边三角形中有感叹号的标志表示？",options:["注意行人","注意危险","施工","减速"],answer:1,analysis:"<span class=\"key\">注意危险</span>警告标志。",tags:["标志"],mnemo:"黄感叹=危险"},
+    {id:253,chapter:"交通标志",type:"单选",stem:"黄三角、图案为山体与公路的标志表示？",options:["注意落石","傍山险路","堤坝路","驼峰桥"],answer:1,analysis:"<span class=\"key\">傍山险路</span>警告标志，靠山一侧谨慎行驶。",tags:["标志"],mnemo:"山标=傍险"},
+    {id:254,chapter:"交通标志",type:"单选",stem:"黄三角、图案为落石的标志表示？",options:["傍山险路","注意落石","堤坝路","施工"],answer:1,analysis:"<span class=\"key\">注意落石</span>警告标志。",tags:["标志"],mnemo:"落石标=注意石"},
+    {id:255,chapter:"交通标志",type:"单选",stem:"黄三角、图案为拱桥的标志表示？",options:["窄桥","驼峰桥","拱形路段","隧道"],answer:1,analysis:"<span class=\"key\">驼峰桥</span>警告标志，桥拱影响视线。",tags:["标志"],mnemo:"拱桥标=驼峰"},
+    {id:256,chapter:"交通标志",type:"单选",stem:"黄三角、图案为变窄桥梁的标志表示？",options:["驼峰桥","窄桥","双向交通","施工"],answer:1,analysis:"<span class=\"key\">窄桥</span>警告标志，桥宽突窄减速。",tags:["标志"],mnemo:"窄桥标=窄桥"},
+    {id:257,chapter:"交通标志",type:"单选",stem:"黄三角、图案为双向箭头的标志表示？",options:["单行路","双向交通","会车让行","注意危险"],answer:1,analysis:"<span class=\"key\">双向交通</span>警告标志。",tags:["标志"],mnemo:"双箭标=双向"},
+    {id:258,chapter:"交通标线",type:"单选",stem:"路口白色双虚线配合倒三角标志表示？",options:["直接过","减速观察、让主干道先行","加速抢行","禁止通行"],answer:1,analysis:"减速让行线<span class=\"key\">减速让主干道先行</span>。",tags:["标线"],mnemo:"双虚线减速让"},
+    {id:259,chapter:"交警手势",type:"单选",stem:"交警右臂前伸、手掌向下摆动表示？",options:["停止","减速慢行","变道","直行"],answer:1,analysis:"右臂前伸+手掌下摆为<span class=\"key\">减速慢行</span>信号。",tags:["交警手势"],mnemo:"前伸下摆=慢"},
+    {id:260,chapter:"交警手势",type:"单选",stem:"交警左臂上举、右臂前下摆动表示？",options:["停止","靠边停车","直行","减速"],answer:1,analysis:"左臂上举+右臂前下摆为<span class=\"key\">靠边停车</span>信号。",tags:["交警手势"],mnemo:"举手下摆=靠边"},
+    {id:261,chapter:"防御性驾驶",type:"单选",stem:"防御性驾驶的核心是？",options:["快速行驶","提前预判风险、主动采取措施避免事故","紧跟导航","跟在别人后面"],answer:1,analysis:"防御性驾驶<span class=\"key\">提前预判风险、主动规避</span>。",tags:["文明驾驶"],mnemo:"防御=预判避"},
+    {id:262,chapter:"环保驾驶",type:"单选",stem:"以下哪种驾驶习惯最省油？",options:["频繁急加速","平稳匀速、预见性减速、避免急刹","长时间怠速","高速开窗"],answer:1,analysis:"环保驾驶<span class=\"key\">平稳匀速、预见性减速、少急刹</span>。",tags:["文明驾驶"],mnemo:"省油稳匀速"},
+    {id:263,chapter:"处罚-改装",type:"单选",stem:"擅自改变机动车外形和已登记技术数据，会？",options:["没事","责令恢复原状并处罚款","只警告","可继续开"],answer:1,analysis:"擅自改装<span class=\"key\">责令恢复原状+罚款</span>。",tags:["处罚"],mnemo:"私改复原罚"},
+    {id:264,chapter:"处罚-证件",type:"单选",stem:"驾驶证被扣留期间驾驶机动车，属于？",options:["可以开","无证驾驶违法行为","临时可开","只扣分"],answer:1,analysis:"扣证期间驾车<span class=\"key\">视为无证驾驶</span>违法。",tags:["处罚","证件"],mnemo:"扣证开车=无证"},
+    {id:265,chapter:"酒驾-处罚",type:"单选",stem:"饮酒后驾驶机动车（非醉酒），会怎样处罚？",options:["吊销驾驶证","暂扣6个月+罚款1000-2000+记12分","仅罚款","警告"],answer:1,analysis:"饮酒驾驶<span class=\"key\">暂扣6月、罚1000-2000、记12分</span>。",tags:["酒驾","处罚"],mnemo:"饮驾扣6罚千记12"},
+    {id:266,chapter:"酒驾-处罚",type:"单选",stem:"醉酒驾驶营运机动车，多少年内不得重新取得驾驶证？",options:["5年","10年","终身","3年"],answer:1,analysis:"醉驾营运车<span class=\"key\">10年内不得重考</span>。",tags:["酒驾","处罚"],mnemo:"醉营运=10年"},
+    {id:267,chapter:"事故处理",type:"单选",stem:"发生交通事故有人伤亡或较大财产损失，应当？",options:["私了","立即报警、保护现场、抢救伤员并报警","跑","不管"],answer:1,analysis:"伤亡/较大损失<span class=\"key\">报警+保现场+抢救伤员</span>。",tags:["事故"],mnemo:"大事报警保现救"},
+    {id:268,chapter:"让行-记分",type:"单选",stem:"机动车遇行人正在通过人行横道未停车让行，会？",options:["不罚","罚款+记3分","只扣分","警告"],answer:1,analysis:"不礼让行人<span class=\"key\">罚款+记3分</span>。",tags:["让行","记分"],mnemo:"不让人罚记3"},
+    {id:269,chapter:"高速公路-车道",type:"单选",stem:"在高速公路车速低于60km/h，应当在哪条车道行驶？",options:["最左侧","最右侧车道","任意","中间"],answer:1,analysis:"低速应走<span class=\"key\">最右侧车道</span>。",tags:["高速公路","限速"],mnemo:"低速走右"},
+    {id:270,chapter:"高速公路-夜间",type:"单选",stem:"夜间在高速公路上行驶，应当？",options:["远光冲","控制车速、保持安全车距","近光加速","随意"],answer:1,analysis:"夜高速<span class=\"key\">控速+保车距</span>。",tags:["高速公路","灯光"],mnemo:"夜高速控速留距"},
+    {id:271,chapter:"应急处置-漏气",type:"单选",stem:"行驶中轮胎漏气（非爆胎），应当？",options:["急刹","握稳方向盘、缓慢减速、靠边","加速冲","猛打方向"],answer:1,analysis:"漏气<span class=\"key\">握稳方向、缓减速靠边</span>。",tags:["应急处置"],mnemo:"漏气稳慢靠"},
+    {id:272,chapter:"高速公路-能见度200",type:"单选",stem:"高速能见度200米以下，车速应？",options:["≤60km/h","≤80km/h","≤100km/h","≤120km/h"],answer:0,analysis:"能见度<200米<span class=\"key\">车速≤60、开雾灯近光、车距≥100米</span>。",tags:["高速公路","天气"],mnemo:"200见60速100距"},
+    {id:273,chapter:"高速公路-能见度100",type:"单选",stem:"高速能见度100米以下，车速及车距？",options:["60/100","≤40，≥50","≤20驶离","正常行"],answer:1,analysis:"能见度<100米<span class=\"key\">车速≤40、车距≥50</span>。",tags:["高速公路","天气"],mnemo:"100见40速50距"},
+    {id:274,chapter:"高速公路-能见度50",type:"单选",stem:"高速能见度50米以下，应当？",options:["照常开","车速≤20、尽快驶离高速","停车等待","开远光继续"],answer:1,analysis:"能见度<50米<span class=\"key\">车速≤20、驶离高速</span>。",tags:["高速公路","天气"],mnemo:"50见20速驶离"},
+    {id:275,chapter:"证件-上路",type:"单选",stem:"机动车上路需随车携带什么证件？",options:["身份证","机动车行驶证","结婚证","工作证"],answer:1,analysis:"上路<span class=\"key\">携带行驶证</span>并放置检验/保险标志。",tags:["证件"],mnemo:"上路带证"},
+    {id:276,chapter:"ABS",type:"单选",stem:"装有ABS系统紧急制动时，应当？",options:["点刹","用力踏制动踏板","轻踩","拉手刹"],answer:1,analysis:"有ABS<span class=\"key\">紧急制动用力踏下</span>，ABS自动防抱死。",tags:["应急处置"],mnemo:"有ABS用力踩"},
+    {id:277,chapter:"高速公路-车型限速",type:"单选",stem:"大型客车在高速公路最高车速不得超过？",options:["120km/h","100km/h","110km/h","90km/h"],answer:1,analysis:"大客车高速<span class=\"key\">最高100</span>（小车120）。",tags:["高速公路","限速"],mnemo:"大客高速100"},
+    {id:278,chapter:"高速公路-夜间故障",type:"单选",stem:"高速夜间因故障停在应急车道，应开什么灯？",options:["只开远光","双闪+示廓灯+后位灯","关灯","只近光"],answer:1,analysis:"高速夜故障<span class=\"key\">开双闪+示廓灯+后位灯</span>。",tags:["高速公路","灯光"],mnemo:"夜坏全开闪"},
+    {id:279,chapter:"铁路道口",type:"单选",stem:"铁路道口栏杆已放下、红灯已亮，应当？",options:["紧跟","依次停在停止线外/栏杆外等候","钻过去","闯过去"],answer:1,analysis:"栏杆放下<span class=\"key\">停在停止线/栏杆外等候</span>。",tags:["铁路道口"],mnemo:"栏杆下停等"},
+    {id:280,chapter:"下坡",type:"单选",stem:"下长坡连续使用行车制动，会导致？",options:["更安全","制动热衰退、效能下降","提速","无影响"],answer:1,analysis:"长下坡<span class=\"key\">挂低速挡、利用发动机制动</span>，避免持续脚刹。",tags:["应急处置"],mnemo:"长下用低挡"},
+    {id:281,chapter:"让行-窄山",type:"单选",stem:"无中心线狭窄山路会车，应当？",options:["不靠山体一侧让靠山体一侧先行","靠山体一侧让","同时挤","倒回去"],answer:0,analysis:"窄山会车<span class=\"key\">不靠山体一侧让靠山体一侧</span>。",tags:["让行"],mnemo:"窄山不靠让靠"},
+    {id:282,chapter:"让行-右方",type:"单选",stem:"无信号灯交叉路口，两车同时到达，应谁让谁？",options:["左方让右方","右方让左方","直行让转弯","大车让小车"],answer:0,analysis:"无信号路口<span class=\"key\">让右方来车先行</span>。",tags:["让行"],mnemo:"无灯让右"},
+    {id:283,chapter:"灯光-夜间照明",type:"单选",stem:"夜间在没有路灯、照明不良条件下行驶，应使用？",options:["近光灯","远光灯","关闭灯光","双闪"],answer:1,analysis:"无路灯照明用<span class=\"key\">远光灯</span>；有对向来车改近光。",tags:["灯光"],mnemo:"黑路用远光"},
+    {id:284,chapter:"灯光-雨天",type:"单选",stem:"雨天机动车应该使用什么灯光？",options:["远光灯","近光灯（雨雾开近光+雾灯）","双闪","关灯"],answer:1,analysis:"雨天<span class=\"key\">开近光灯</span>；大雨开近光+雾灯，忌远光。",tags:["灯光","天气"],mnemo:"雨天近光"},
+    {id:285,chapter:"灯光-转向",type:"单选",stem:"变更车道、转弯前，应提前多少米开启转向灯？",options:["不规定","提前开启（通常50~100米）","事后","进入后"],answer:1,analysis:"变道转弯<span class=\"key\">提前开启转向灯示意</span>。",tags:["灯光"],mnemo:"变前提前灯"},
+    {id:286,chapter:"停车-坡道",type:"单选",stem:"在坡道上停车，为防止溜车，额外应当？",options:["只拉手刹","挂入驻车挡/挂低挡+拉紧手刹+垫三角木","不拉手刹","推车"],answer:1,analysis:"坡道停车<span class=\"key\">挂挡+拉紧手刹+垫三角木</span>。",tags:["停车"],mnemo:"坡停挂挡紧刹垫"},
+    {id:287,chapter:"停车-禁停",type:"单选",stem:"距离交叉路口多少米内不得停车？",options:["30米","50米","100米","150米"],answer:1,analysis:"交叉路口<span class=\"key\">50米内不得停车</span>。",tags:["停车","距离"],mnemo:"路口50禁停"},
+    {id:288,chapter:"儿童-安全",type:"单选",stem:"机动车前排座位可以乘坐未满多少岁的儿童？",options:["均可","不得乘坐未满12周岁","10岁","5岁"],answer:1,analysis:"<span class=\"key\">未满12周岁不得坐前排</span>，应使用安全座椅。",tags:["儿童","安全带"],mnemo:"12不坐前"},
+    {id:289,chapter:"驾驶证-换证",type:"单选",stem:"驾驶证有效期满前多长时间应申请换证？",options:["30天","90天","60天","15天"],answer:1,analysis:"期满<span class=\"key\">前90天申请换证</span>。",tags:["证件"],mnemo:"到期前90换"},
+    {id:290,chapter:"驾驶证-迁出",type:"单选",stem:"驾驶人户籍迁出原车管所辖区，应向哪里申请换证？",options:["原车管所","迁入地车管所","任何","无需换"],answer:1,analysis:"户籍迁移<span class=\"key\">向迁入地车管所申请换证</span>。",tags:["证件"],mnemo:"迁出向迁入换"},
+    {id:291,chapter:"车辆-转让",type:"单选",stem:"已注册登记的机动车所有权发生转移，应？",options:["不办","申请转移登记","只用写合同","通知即可"],answer:1,analysis:"所有权转移<span class=\"key\">申请转移登记</span>。",tags:["证件"],mnemo:"卖车转移登记"},
+    {id:292,chapter:"车辆-抵押",type:"单选",stem:"机动车抵押期间，抵押登记由谁申请？",options:["车主","机动车所有人和抵押权人共同","抵押权人","不用登记"],answer:1,analysis:"抵押<span class=\"key\">双方共同申请抵押登记</span>。",tags:["证件"],mnemo:"抵押双申请"},
+    {id:293,chapter:"交通信号-箭头灯",type:"单选",stem:"绿色箭头灯亮时，表示？",options:["禁止","准许本车道车辆按箭头方向通行","注意","减速"],answer:1,analysis:"绿色箭头<span class=\"key\">准许按箭头方向通行</span>。",tags:["信号灯"],mnemo:"绿箭按向走"},
+    {id:294,chapter:"交通信号-车道灯",type:"单选",stem:"红色叉形灯亮的车道，表示？",options:["可通行","本车道禁止通行","临时可走","可右转"],answer:1,analysis:"红叉灯<span class=\"key\">本车道禁止通行</span>。",tags:["信号灯"],mnemo:"红叉=此道禁"},
+    {id:295,chapter:"安全-人行道",type:"单选",stem:"机动车在人行横道前应当？",options:["加速通过","减速或停车让行","鸣笛后通过","绕行"],answer:1,analysis:"人行横道<span class=\"key\">减速/停车让行</span>。",tags:["让行","文明"],mnemo:"横道前减速让"},
+    {id:296,chapter:"安全-视线盲区",type:"单选",stem:"进入交叉路口、小区门口等视线不良处，应当？",options:["加速通过","减速、鸣喇叭、观察、谨慎通过","闭眼","无视"],answer:1,analysis:"视线盲区<span class=\"key\">减速鸣笛观察</span>。",tags:["文明驾驶"],mnemo:"盲区减速鸣"},
+    {id:297,chapter:"灯光-远光危害",type:"单选",stem:"夜间会车使用远光灯，会导致？",options:["更清楚","对向驾驶人眩目引发危险","无影响","省电"],answer:1,analysis:"远光会车<span class=\"key\">致对向眩目</span>，极危险。",tags:["灯光"],mnemo:"会车忌远光"},
+    {id:298,chapter:"灯光-交替",type:"单选",stem:"夜间超越前车，应当如何使用灯光？",options:["持续远光","交替使用远近光灯示意","关灯","双闪"],answer:1,analysis:"夜超车<span class=\"key\">交替远近光示意</span>。",tags:["灯光"],mnemo:"夜超闪远近"},
+    {id:299,chapter:"标志-指路颜色",type:"���选",stem:"高速公路指路标志的底色是？",options:["蓝底","绿底白字","黄底","白底"],answer:1,analysis:"高速指路<span class=\"key\">绿底白字</span>（普通公路蓝底）。",tags:["标志"],mnemo:"高速指路绿色"},
+    {id:300,chapter:"安全-预判",type:"单选",stem:"行车中看到前方有皮球滚出，最正确的反应是？",options:["不管","减速甚至停车（可能有儿童追球冲出）","加速冲","鸣笛撞球"],answer:1,analysis:"皮球滚出<span class=\"key\">立即减速或停车（儿童可能随后冲出）</span>。",tags:["文明驾驶"],mnemo:"球出可能童出"}
+  ]
+};
+</script><script>
+// 科目四种子题库（样例，需补全至 ~1200 题官方题库）
+// 字段同 k1.js
+window.K4_DATA = {
+  module: "k4",
+  version: "2026-科目四-v1-seed",
+  questions: [
+    {
+      id: 401,
+      chapter: "文明驾驶",
+      type: "单选",
+      stem: "行车中遇前方道路拥堵时，应当怎样做？",
+      options: ["穿插等候的车辆", "依次排队等候", "鸣喇叭催促", "借对向车道行驶"],
+      answer: 1,
+      analysis: "遇拥堵应<span class=\"key\">依次排队等候</span>，不得穿插、占用对向车道。",
+      tags: ["文明驾驶", "拥堵"],
+      mnemo: "堵车排队不插队"
+    },
+    {
+      id: 402,
+      chapter: "恶劣天气",
+      type: "单选",
+      stem: "雨天行车，为避免发动机进水，应当怎样？",
+      options: ["加速通过积水", "避免涉水，已涉水熄火不得重新启动", "挂空挡滑行", "紧跟前车"],
+      answer: 1,
+      analysis: "雨天<span class=\"key\">避免涉水</span>；已涉水熄火<span class=\"key\">不得重新启动</span>（防发动机进水）。",
+      tags: ["恶劣天气", "雨天"],
+      mnemo: "雨天别硬涉水，熄火别再点"
+    },
+    {
+      id: 403,
+      chapter: "紧急避险",
+      type: "单选",
+      stem: "驾驶机动车遇突发事件需要紧急避险时，应当坚持什么原则？",
+      options: ["先避物后避人", "先避人后避物", "向左急打方向", "猛踩制动"],
+      answer: 1,
+      analysis: "紧急避险<span class=\"key\">先避人、后避物</span>；尽量减速、握稳方向。",
+      tags: ["紧急避险"],
+      mnemo: "避险先保人"
+    },
+    {
+      id: 404,
+      chapter: "伤员急救",
+      type: "单选",
+      stem: "抢救昏迷失去知觉的伤员，首先应当做什么？",
+      options: ["立即喂食", "开放气道（仰头抬颏）", "摇晃唤醒", "泼水"],
+      answer: 1,
+      analysis: "昏迷伤员首先<span class=\"key\">开放气道</span>，保证呼吸；抢救原则：先救命后治伤。",
+      tags: ["急救", "伤员"],
+      mnemo: "昏迷先通气"
+    },
+    {
+      id: 405,
+      chapter: "伤员急救",
+      type: "判断",
+      stem: "抢救伤员时，应当先处理危及生命的大出血，再处理骨折等伤情。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "急救原则<span class=\"key\">先救命后治伤</span>：先止血、通气，再固定骨折。",
+      tags: ["急救", "伤员"],
+      mnemo: "先救命后治伤"
+    },
+    {
+      id: 406,
+      chapter: "车辆故障-爆胎",
+      type: "单选",
+      stem: "高速行驶中突然爆胎，错误的做法是？",
+      options: ["握稳转向盘", "松抬加速踏板", "急踩制动猛打方向", "轻踩制动减速"],
+      answer: 2,
+      analysis: "爆胎时<span class=\"key\">握稳方向、松油门、轻踩制动</span>，<span class=\"key\">严禁急刹猛打方向</span>。",
+      tags: ["爆胎", "应急处置"],
+      mnemo: "爆胎：稳方向轻刹，别急打"
+    },
+    {
+      id: 407,
+      chapter: "车辆故障-制动",
+      type: "单选",
+      stem: "行车中制动突然失灵，应当怎样处置？",
+      options: ["猛拉手刹", "抢挂低速挡，利用发动机制动", "继续踩死制动", "熄火滑行"],
+      answer: 1,
+      analysis: "制动失灵<span class=\"key\">抢挂低速挡</span>、利用发动机制动，必要时用避险车道。",
+      tags: ["制动失灵", "应急处置"],
+      mnemo: "刹不住：抢低挡发动机制动"
+    },
+    {
+      id: 408,
+      chapter: "车辆故障-火灾",
+      type: "单选",
+      stem: "车辆着火时，应当怎样灭火？",
+      options: ["对准火焰上部", "对准火源根部", "用水猛浇发动机", "开启空调"],
+      answer: 1,
+      analysis: "灭火应<span class=\"key\">对准火源根部</span>；先断油断电，远离油箱。",
+      tags: ["火灾", "应急处置"],
+      mnemo: "灭火打根部"
+    },
+    {
+      id: 409,
+      chapter: "高速故障",
+      type: "单选",
+      stem: "在高速公路上车辆发生故障，错误的做法是？",
+      options: ["开启危险报警闪光灯", "车上人员迅速转移到右侧路肩上", "在车后150米外放警告标志", "留在车内等待"],
+      answer: 3,
+      analysis: "高速故障：开双闪、车靠右、<span class=\"key\">人撤离到安全地带</span>、150米放牌、报警；<span class=\"key\">不可留车内</span>。",
+      tags: ["高速故障", "应急处置"],
+      mnemo: "高速坏车：闪灯、人撤、150放牌、报警"
+    },
+    {
+      id: 410,
+      chapter: "冰雪路面",
+      type: "判断",
+      stem: "在冰雪路面上行车，应当降低车速、加大安全距离，避免急刹车和急转向。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "冰雪路面<span class=\"key\">降速、加大车距、缓加油、忌急刹急转</span>。",
+      tags: ["冰雪路面", "恶劣天气"],
+      mnemo: "冰雪：慢、远、柔"
+    },
+    {
+      id: 411,
+      chapter: "夜间行车",
+      type: "单选",
+      stem: "夜间会车应当在距相对方向来车150米以外改用什么灯？",
+      options: ["远光灯", "近光灯", "危险报警闪光灯", "示廓灯"],
+      answer: 1,
+      analysis: "夜间会车<span class=\"key\">150米外改用近光灯</span>，防眩目。",
+      tags: ["灯光", "夜间"],
+      mnemo: "夜会150改近光"
+    },
+    {
+      id: 412,
+      chapter: "疲劳驾驶",
+      type: "判断",
+      stem: "驾驶人连续驾驶4小时以上，应当停车休息不少于20分钟。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "连续驾驶<span class=\"key\">超4小时应休息≥20分钟</span>，防疲劳驾驶。",
+      tags: ["疲劳驾驶"],
+      mnemo: "开4歇20"
+    },
+    {
+      id: 413,
+      chapter: "行人与非机动车",
+      type: "单选",
+      stem: "行经没有交通信号的人行横道时，遇行人正在通过，应当怎样？",
+      options: ["鸣喇叭催促", "停车让行", "加速抢行", "绕行通过"],
+      answer: 1,
+      analysis: "人行横道遇行人通过，<span class=\"key\">必须停车让行</span>。",
+      tags: ["让行", "行人"],
+      mnemo: "人过横道必停车"
+    },
+    {
+      id: 414,
+      chapter: "转向失控",
+      type: "单选",
+      stem: "转向突然失控，应当怎样处置？",
+      options: ["急踩制动", "抢挂低速挡，缓踩制动，合理使用驻车制动", "猛打方向靠边", "熄火"],
+      answer: 1,
+      analysis: "转向失控<span class=\"key\">抢挂低速挡</span>、缓踩制动、合理使用驻车制动减速。",
+      tags: ["转向失控", "应急处置"],
+      mnemo: "转向失：抢低挡缓刹"
+    },
+    {
+      id: 415,
+      chapter: "文明驾驶",
+      type: "判断",
+      stem: "变更车道前，应当提前开启转向灯，观察后方来车，确认安全后再变更。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "变道<span class=\"key\">提前开转向灯、观察、确认安全</span>后再变。",
+      tags: ["文明驾驶", "变道"],
+      mnemo: "变道：灯、看、稳"
+    },
+    {
+      id: 416,
+      chapter: "安全距离",
+      type: "单选",
+      stem: "同车道行驶的机动车，后车应当与前车保持什么距离？",
+      options: ["方便插入的距离", "足以采取紧急制动的安全距离", "越近越好", "固定5米"],
+      answer: 1,
+      analysis: "后车应与前车保持<span class=\"key\">足以采取紧急制动的安全距离</span>。",
+      tags: ["安全距离"],
+      mnemo: "跟车留刹车距离"
+    },
+    {
+      id: 417,
+      chapter: "涉水与泥泞",
+      type: "判断",
+      stem: "在泥泞路段行车，应当稳住方向、低速匀速通过，避免急加速和急刹车。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "泥泞路段<span class=\"key\">稳方向、低速匀速</span>，防侧滑。",
+      tags: ["泥泞路面", "恶劣天气"],
+      mnemo: "泥泞：稳低速"
+    },
+    {
+      id: 418,
+      chapter: "文明驾驶",
+      type: "单选",
+      stem: "驾驶人一边驾车一边拨打接听手持电话，属于什么行为？",
+      options: ["正常行为", "妨碍安全驾驶的违法行为", "省时行为", "不影响"],
+      answer: 1,
+      analysis: "驾车<span class=\"key\">手持电话通话属妨碍安全驾驶的违法</span>，记3分。",
+      tags: ["文明驾驶", "记分"],
+      mnemo: "开车打电话=违法3分"
+    },
+    {
+      id: 419,
+      chapter: "紧急避险",
+      type: "判断",
+      stem: "遇校车在道路右侧停靠上下学生，同向只有一条车道时，后方车辆应当停车等待，不得超越。",
+      options: ["正确", "错误"],
+      answer: 0,
+      analysis: "校车停靠上下学生，后方及相邻车道车辆<span class=\"key\">应停车等待、不得超越</span>。",
+      tags: ["校车", "让行"],
+      mnemo: "校车上下客：停等不超"
+    },
+    {
+      id: 420,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "机动车在夜间通过没有交通信号灯控制的路口时，应当怎样使用灯光？",
+      options: ["持续远光", "交替使用远近光灯示意", "关闭灯光", "仅开示廓灯"],
+      answer: 1,
+      analysis: "无信号路口夜间应<span class=\"key\">交替使用远近光灯示意</span>。",
+      tags: ["灯光", "夜间"],
+      mnemo: "黑路口夜行：闪远近光"
+    },
+    {
+      id: 421,
+      chapter: "文明驾驶",
+      type: "单选",
+      stem: "行车中遇前方道路拥堵、车辆停车排队时，应当？",
+      options: ["穿插超越", "依次排队等候", "鸣喇叭催促", "借对向车道"],
+      answer: 1,
+      analysis: "遇拥堵<span class=\"key\">依次排队等候</span>，不得穿插。",
+      tags: ["文明驾驶", "拥堵"],
+      mnemo: "堵车排队"
+    },
+    {
+      id: 422,
+      chapter: "恶劣天气-涉水",
+      type: "单选",
+      stem: "通过漫水桥、漫水路面时，应当？",
+      options: ["加速冲过", "低速匀速通过", "停车等待", "倒车"],
+      answer: 1,
+      analysis: "漫水路段<span class=\"key\">低速匀速</span>通过，防水滑失控。",
+      tags: ["恶劣天气", "涉水"],
+      mnemo: "漫水慢匀速"
+    },
+    {
+      id: 423,
+      chapter: "应急处置-火灾",
+      type: "单选",
+      stem: "行车中闻到焦糊味或见冒烟，应当？",
+      options: ["继续开", "立即停车检查", "加速逃离", "关窗"],
+      answer: 1,
+      analysis: "异味冒烟<span class=\"key\">立即停车检查</span>，防起火。",
+      tags: ["应急处置", "火灾"],
+      mnemo: "异味即停查"
+    },
+    {
+      id: 424,
+      chapter: "应急处置-落水",
+      type: "单选",
+      stem: "车辆不慎落水，应当怎样逃生？",
+      options: ["等待救援", "趁未沉没开窗/开门逃生", "打电话不动", "拍窗外角"],
+      answer: 1,
+      analysis: "落水<span class=\"key\">趁未沉没开窗开门逃生</span>，水位上升后难开启。",
+      tags: ["应急处置", "落水"],
+      mnemo: "落水快逃生"
+    },
+    {
+      id: 425,
+      chapter: "应急处置-火灾",
+      type: "单选",
+      stem: "车辆发生火灾，首先应当？",
+      options: ["加速逃离", "切断油电路、用灭火器对准火源根部", "泼水", "开空调"],
+      answer: 1,
+      analysis: "起火先<span class=\"key\">断油断电，灭火器对准火源根部</span>。",
+      tags: ["火灾", "应急处置"],
+      mnemo: "起火断油灭根部"
+    },
+    {
+      id: 426,
+      chapter: "伤员急救",
+      type: "单选",
+      stem: "抢救伤员发现大出血，首先应当？",
+      options: ["固定骨折", "先止血（压迫/包扎）", "喂水", "移动"],
+      answer: 1,
+      analysis: "大出血<span class=\"key\">先止血</span>（压迫/包扎），再处理其他。",
+      tags: ["急救", "伤员"],
+      mnemo: "出血先止血"
+    },
+    {
+      id: 427,
+      chapter: "伤员急救",
+      type: "判断",
+      stem: "搬运脊柱骨折的伤员，应尽快背起送医，以免耽误。",
+      options: ["正确", "错误"],
+      answer: 1,
+      analysis: "脊柱骨折<span class=\"key\">勿随意搬动</span>，用硬板担架平稳搬运，防脊髓二次损伤。",
+      tags: ["急救", "伤员"],
+      mnemo: "脊折不乱动"
+    },
+    {
+      id: 428,
+      chapter: "伤员急救",
+      type: "单选",
+      stem: "救助全身燃烧的伤员，应当？",
+      options: ["让其奔跑", "用冷水冲/就地打滚灭火", "泼油", "拍打面部"],
+      answer: 1,
+      analysis: "燃烧伤员<span class=\"key\">冷水冲或就地打滚灭火</span>，勿奔跑助燃。",
+      tags: ["急救", "火灾"],
+      mnemo: "燃伤滚灭冲"
+    },
+    {
+      id: 429,
+      chapter: "应急处置-危化",
+      type: "单选",
+      stem: "遇危险化学品运输车泄漏，应当？",
+      options: ["靠近围观", "远离、向上风方向撤离并报警", "拍照发圈", "点火查看"],
+      answer: 1,
+      analysis: "危化品泄漏<span class=\"key\">远离、向上风撤、报警</span>。",
+      tags: ["应急处置", "危化"],
+      mnemo: "危化远上风撤"
+    },
+    {
+      id: 430,
+      chapter: "应急处置",
+      type: "单选",
+      stem: "行驶中发动机突然熄火，应当？",
+      options: ["猛打方向", "握稳方向、缓踩制动、靠边停车", "急刹", "继续点火硬开"],
+      answer: 1,
+      analysis: "行驶中熄火<span class=\"key\">握稳方向、缓刹靠边</span>，再处理。",
+      tags: ["应急处置"],
+      mnemo: "熄火热稳靠边"
+    },
+    {
+      id: 431,
+      chapter: "恶劣天气-雾天",
+      type: "单选",
+      stem: "雾天跟车行驶，应当？",
+      options: ["紧跟前车", "开雾灯近光、低速加大车距", "用远光", "鸣喇叭替灯"],
+      answer: 1,
+      analysis: "雾天<span class=\"key\">开雾灯近光、低速大车距</span>。",
+      tags: ["恶劣天气", "雾天"],
+      mnemo: "雾天雾灯远距"
+    },
+    {
+      id: 432,
+      chapter: "灯光使用",
+      type: "单选",
+      stem: "夜间跟车行驶，应当使用什么灯光？",
+      options: ["远光灯", "近光灯", "双闪", "关闭灯光"],
+      answer: 1,
+      analysis: "夜间跟车<span class=\"key\">用近光灯</span>，防炫前车。",
+      tags: ["灯光", "夜间"],
+      mnemo: "夜跟用近光"
+    },
+    {id:433,chapter:"文明驾驶-变道",type:"判断",stem:"变更车道前，应提前开启转向灯，观察侧/后方情况，确认安全再变。",options:["正确","错误"],answer:0,analysis:"变道<span class=\"key\">提前打灯、观察、确认安全</span>三部。",tags:["文明驾驶","变道"],mnemo:"变道灯看稳"},
+    {id:434,chapter:"文明驾驶-超车",type:"判断",stem:"超车时发现前车正在超车，可以继续强行超越。",options:["正确","错误"],answer:1,analysis:"前车正在超车，<span class=\"key\">后车不得超车</span>。",tags:["超车"],mnemo:"前超莫强超"},
+    {id:435,chapter:"文明驾驶-让行",type:"单选",stem:"行车中遇到非机动车准备绕过停放车辆借道，应当？",options:["鸣喇叭加速抢","减速或停车让其先行","紧靠贴行","向右猛打避让"],answer:1,analysis:"遇非机动车借道<span class=\"key\">减速或停车让行</span>。",tags:["让行","文明驾驶"],mnemo:"非机借道让"},
+    {id:436,chapter:"文明驾驶-拥堵",type:"判断",stem:"遇前方车辆排队等候，可以借对向车道穿插超越。",options:["正确","错误"],answer:1,analysis:"拥堵<span class=\"key\">依次排队，不得穿插借道</span>。",tags:["文明驾驶","拥堵"],mnemo:"堵车不插队"},
+    {id:437,chapter:"恶劣天气-大风",type:"单选",stem:"大风天气行车，应当注意？",options:["正常开","握稳方向盘，适当降速，注意横风","加速冲过去","开窗通风"],answer:1,analysis:"大风天<span class=\"key\">握稳方向、降速、防横风</span>。",tags:["恶劣天气"],mnemo:"大风稳慢"},
+    {id:438,chapter:"恶劣天气-山区",type:"单选",stem:"傍山险路行车，正确的会车做法是？",options:["靠山体一侧先行","不靠山体一侧让靠山体一侧先行","靠外沿行驶","随意"],answer:1,analysis:"傍山险路<span class=\"key\">不靠山体一侧让靠山体一侧</span>先行。",tags:["让行","恶劣天气"],mnemo:"傍山让靠山"},
+    {id:439,chapter:"恶劣天气-泥泞",type:"判断",stem:"泥泞路段发生侧滑，应向侧滑方向转动方向盘修正。",options:["正确","错误"],answer:0,analysis:"侧滑时<span class=\"key\">松油门、向侧滑方向轻打方向修正</span>。",tags:["泥泞路面","应急处置"],mnemo:"泥泞侧滑顺向修"},
+    {id:440,chapter:"紧急避险",type:"单选",stem:"行车中突遇对向车辆强行超车占据本车道，应当？",options:["对撞不退","尽可能减速避让甚至停车","加速顶回去","猛打方向躲避"],answer:1,analysis:"遇强行超车<span class=\"key\">减速避让甚至停车</span>，安全第一。",tags:["紧急避险"],mnemo:"强超我让"},
+    {id:441,chapter:"应急处置-落水",type:"判断",stem:"车辆落水后，应等车内水满不再涌入时再设法开门逃生。",options:["正确","错误"],answer:1,analysis:"落水应<span class=\"key\">趁未沉没立即开窗/门逃生</span>，不是等水满。",tags:["应急处置","落水"],mnemo:"落水快逃不等满"},
+    {id:442,chapter:"伤员急救",type:"单选",stem:"伤员四肢骨折且伤口出血，应当？",options:["先止血包扎再固定","先固定再止血","不管直接拖送","只固定不理血"],answer:0,analysis:"骨折+出血<span class=\"key\">先止血包扎再固定</span>。",tags:["急救","伤员"],mnemo:"出血先止后固定"},
+    {id:443,chapter:"伤员急救",type:"单选",stem:"伤员心脏骤停、无自主呼吸，应当立即？",options:["喂水唤醒","心肺复苏（胸外按压+人工呼吸）并呼救","摇晃身体","等待醒来"],answer:1,analysis:"心脏骤停立即<span class=\"key\">心肺复苏（按压+人工呼吸）并呼救</span>。",tags:["急救","伤员"],mnemo:"骤停心肺复苏"},
+    {id:444,chapter:"故障-爆胎",type:"判断",stem:"行车中轮胎漏气，应紧急制动并猛打方向靠边。",options:["正确","错误"],answer:1,analysis:"漏气/爆胎<span class=\"key\">握稳方向、松油门、轻刹减速</span>，忌急刹猛打。",tags:["爆胎","应急处置"],mnemo:"漏气稳轻别猛"},
+    {id:445,chapter:"故障-水温",type:"单选",stem:"行车中发现水温报警（水温过高），应当？",options:["继续开到目的地","立即停车、关闭发动机散热，勿立即开水箱盖","加速靠风吹凉","浇水降温"],answer:1,analysis:"水温过高<span class=\"key\">停车关发动机散热，勿立即开盖（防烫伤）</span>。",tags:["应急处置"],mnemo:"水温高停关晾"},
+    {id:446,chapter:"高速-恶劣天气",type:"单选",stem:"在高速公路上遇能见度低于50米，应当？",options:["加速驶离","车速≤20并尽快驶离高速","停车等待","开双闪继续行驶"],answer:1,analysis:"能见度<50米：<span class=\"key\">车速≤20并尽快驶离高速</span>。",tags:["高速公路","恶劣天气"],mnemo:"50米见20驶离"},
+    {id:447,chapter:"高速-禁忌",type:"单选",stem:"在高速公路行车道上能否停车？",options:["能随时停","不能，仅故障/事故可停应急车道","可短暂停","夜间可以停"],answer:1,analysis:"高速行车道<span class=\"key\">严禁停车</span>（仅故障/事故停应急车道并开双闪）。",tags:["高速公路"],mnemo:"高速停只应急"},
+    {id:448,chapter:"安全距离",type:"判断",stem:"跟车时安全距离没有具体要求，越近越好。",options:["正确","错误"],answer:1,analysis:"安全距离应<span class=\"key\">足以紧急制动</span>。",tags:["安全距离"],mnemo:"跟车留刹距"},
+    {id:449,chapter:"文明驾驶-会车",type:"单选",stem:"夜间会车对方不变近光灯，较好的做法是？",options:["对射远光","视线避开眩光、减速或靠边让行","闭眼冲过去","停车堵路"],answer:1,analysis:"对方不变光<span class=\"key\">视线避开、减速靠边让行</span>。",tags:["灯光","文明驾驶"],mnemo:"对不近我让"},
+    {id:450,chapter:"文明驾驶-小区",type:"单选",stem:"驾驶机动车进入居民小区、胡同时，应当？",options:["加速通过","减速慢行、注意观察、避让行人","长鸣喇叭驱赶","开远光照亮"],answer:1,analysis:"小区/胡同<span class=\"key\">减速慢行、观察避让</span>行人儿童。",tags:["文明驾驶"],mnemo:"小区慢观察"},
+    {id:451,chapter:"恶劣天气-山区",type:"判断",stem:"山区下坡路段长时间连续使用行车制动，会造成制动热衰退、效能下降。",options:["正确","错误"],answer:0,analysis:"长下坡持续脚刹<span class=\"key\">导致热衰退（刹车变软）</span>；应挂低速挡用发动机制动辅助。",tags:["恶劣天气","应急处置"],mnemo:"长下坡用低挡"},
+    {id:452,chapter:"疲劳驾驶",type:"判断",stem:"感觉疲劳但还剩一点路，可以坚持开到目的地再休息。",options:["正确","错误"],answer:1,analysis:"疲劳<span class=\"key\">立即停车休息</span>，不得坚持驾驶。",tags:["疲劳驾驶"],mnemo:"困了歇别硬撑"},
+    {id:453,chapter:"文明驾驶-儿童",type:"单选",stem:"前方有儿童在路边玩耍，应当？",options:["鸣笛加速通过","减速、准备随时停车避让","大声呵斥驱赶","无视通过"],answer:1,analysis:"遇路边儿童<span class=\"key\">减速、随时备刹、避让</span>（儿童行为不可预测）。",tags:["让行","文明驾驶"],mnemo:"童边慢备刹"},
+    {id:454,chapter:"文明驾驶-路口",type:"单选",stem:"通过没有交通信号灯的交叉路口，应当？",options:["减速或停车瞭望，让右方来车先行","加速抢先通过","鸣笛后直接通过","闪灯后冲过"],answer:0,analysis:"无信号路口<span class=\"key\">减速瞭望，让右方来车先行</span>。",tags:["让行","交叉路口"],mnemo:"无灯减速让右"},
+    {id:455,chapter:"文明驾驶-校车",type:"判断",stem:"遇校车上下学生，同向车道后方车辆应停车等待。",options:["正确","错误"],answer:0,analysis:"校车停靠上下学生<span class=\"key\">后方车辆停车等待、不得超越</span>。",tags:["让行","校车"],mnemo:"校车停等"},
+    {id:456,chapter:"应急处置-追尾",type:"单选",stem:"高速行车中突遇前方事故停车，应当？",options:["急打方向躲避","立即紧急制动并开双闪提醒后车","闭眼不管","逆行逃离"],answer:1,analysis:"前方事故<span class=\"key\">紧刹+开双闪提醒后车</span>，防追尾。",tags:["应急处置","高速公路"],mnemo:"前急刹开双闪"},
+    {id:457,chapter:"隧道行驶",type:"单选",stem:"隧道内行车，正确的做法是？",options:["开远光照亮","开近光灯、不超车不变道不停车","随意超车变道","停车休息"],answer:1,analysis:"隧道内<span class=\"key\">开近光、不超车、不变道、不停车</span>。",tags:["灯光","隧道"],mnemo:"隧内近光不超不变"},
+    {id:458,chapter:"应急处置-动物",type:"单选",stem:"高速行驶中突然有动物横穿道路，较好的做法是？",options:["急打方向躲避","紧握方向盘、减速，不可猛打方向","碾压过去","停车驱赶"],answer:1,analysis:"动物横穿<span class=\"key\">握稳方向、减速</span>，忌猛打（易失控）。",tags:["应急处置","紧急避险"],mnemo:"动物横穿稳减速"},
+    {id:459,chapter:"文明驾驶-雨天会车",type:"单选",stem:"雨天会车，应当？",options:["快速贴近","减速靠右、加大横向间距","紧紧贴行","借对向车道"],answer:1,analysis:"雨天会车<span class=\"key\">减速靠右、加大横向间距</span>，防溅水侧滑。",tags:["雨天","让行"],mnemo:"雨会减速右加大"},
+    {id:460,chapter:"高速-故障",type:"判断",stem:"高速公路上因故障停在应急车道，人应留在车内等待救援。",options:["正确","错误"],answer:1,analysis:"高速故障<span class=\"key\">人员迅速转移到右侧路肩或护栏外</span>，严禁留车内。",tags:["高速公路","应急处置"],mnemo:"坏车人撤不留车内"}
+    ,
+    {id:461,chapter:"恶劣天气-雪天",type:"单选",stem:"大雪天气行车，正确的是？",options:["加速赶路","清除车窗积雪、低速、大车距、近光灯+雾灯","急刹","不除雪直接开"],answer:1,analysis:"雪天<span class=\"key\">清积雪、低速、大车距、近光+雾灯</span>。",tags:["恶劣天气","雪天"],mnemo:"雪天清慢远"},
+    {id:462,chapter:"恶劣天气-冰雹",type:"单选",stem:"行驶中突遇冰雹，应当？",options:["加速冲","就近安全处停车、人员躲避","继续高速","开窗查看"],answer:1,analysis:"冰雹<span class=\"key\">就近安全处停车躲避</span>。",tags:["恶劣天气"],mnemo:"冰雹停躲"},
+    {id:463,chapter:"应急处置-电气",type:"单选",stem:"行车中闻到烧焦味、仪表异常，应先？",options:["不管","立即停车、关闭电源检查","加速到服务区","浇水"],answer:1,analysis:"异味仪表异常<span class=\"key\">立即停车、关电源检查</span>。",tags:["应急处置"],mnemo:"电味停关检"},
+    {id:464,chapter:"应急处置-侧滑",type:"单选",stem:"雨天车辆发生侧滑，应？",options:["猛反打方向","松油门、向侧滑方向轻打方向","急刹","加速"],answer:1,analysis:"侧滑<span class=\"key\">松油门+向侧滑方向轻打</span>。",tags:["应急处置","雨天"],mnemo:"侧滑松油顺向"},
+    {id:465,chapter:"伤员急救-搬运",type:"判断",stem:"搬运昏迷伤员应采用仰卧位。",options:["正确","错误"],answer:1,analysis:"昏迷伤员<span class=\"key\">侧卧或半俯卧，头偏一侧</span>防窒息。",tags:["急救","伤员"],mnemo:"昏迷侧卧防窒息"},
+    {id:466,chapter:"伤员急救-断肢",type:"单选",stem:"伤员断肢（指）的现场处理，正确的是？",options:["扔掉","干净纱布包好、低温保存、随伤员送医","直接装回","冲洗丢掉"],answer:1,analysis:"断肢<span class=\"key\">干净包好、低温保存</span>随送医。",tags:["急救","伤员"],mnemo:"断肢包冷送"},
+    {id:467,chapter:"伤员急救-颈椎",type:"单选",stem:"怀疑伤员颈部受伤，搬运时应？",options:["随意搬","保持头颈伸直、不扭动弯曲","背起来","拖拽"],answer:1,analysis:"颈椎伤<span class=\"key\">保持头颈固定勿扭动</span>。",tags:["急救","伤员"],mnemo:"颈伤固定不扭"},
+    {id:468,chapter:"应急处置-制动失灵",type:"单选",stem:"行车中制动突然失灵，首先应？",options:["跳车","抢挂低速挡、利用发动机制动","继续踩死制动","熄火"],answer:1,analysis:"制动失灵<span class=\"key\">抢挂低挡+发动机制动</span>。",tags:["应急处置","制动失灵"],mnemo:"制动失抢低挡"},
+    {id:469,chapter:"文明驾驶-让行",type:"判断",stem:"遇救护车鸣警报示意超车，应靠右减速让行。",options:["正确","错误"],answer:0,analysis:"特种车<span class=\"key\">靠右减速让行</span>。",tags:["让行","文明驾驶"],mnemo:"救护让行"},
+    {id:470,chapter:"文明驾驶-牲畜",type:"单选",stem:"在乡村道路遇畜力车、牲畜，应当？",options:["鸣笛驱赶","减速或停车避让、不鸣高音喇叭","加速冲","碾压"],answer:1,analysis:"遇牲畜<span class=\"key\">减速避让、不惊扰</span>。",tags:["文明驾驶"],mnemo:"牲畜慢避"},
+    {id:471,chapter:"安全距离-坡道",type:"判断",stem:"上坡路段跟车，应适当加大跟车距离防前车溜车。",options:["正确","错误"],answer:0,analysis:"上坡跟车<span class=\"key\">加大车距防溜车</span>。",tags:["安全距离"],mnemo:"上坡跟远防溜"},
+    {id:472,chapter:"恶劣天气-结冰",type:"单选",stem:"路面结冰，正确的驾驶方法是？",options:["正常行驶","低速平稳、避免急转急刹","加速碾压","猛打方向"],answer:1,analysis:"结冰<span class=\"key\">低速平稳、忌急转急刹</span>。",tags:["恶劣天气","冰雪"],mnemo:"冰面慢稳忌"},
+    {id:473,chapter:"文明驾驶-前车故障",type:"判断",stem:"前车制动灯不亮，可以继续跟近。",options:["正确","错误"],answer:1,analysis:"前灯故障<span class=\"key\">加大车距、避让</span>（无法判断其制动）。",tags:["安全距离"],mnemo:"前灯坏远跟"},
+    {id:474,chapter:"文明驾驶-夜识路",type:"单选",stem:"夜间对路面判断，正确的是？",options:["都一样","水面灯光下呈白色、泥泞暗黑色、柏油灰色","水黑泥白","水亮石暗"],answer:1,analysis:"夜识路<span class=\"key\">白水、黑泥、灰路面</span>。",tags:["灯光","文明驾驶"],mnemo:"白水黑泥灰路"},
+    {id:475,chapter:"应急处置-水温",type:"单选",stem:"水温表报警，应先？",options:["继续开","停车关闭发动机等待冷却","立即开盖查看","不管"],answer:1,analysis:"水温高<span class=\"key\">停车熄火等冷</span>勿立即开盖。",tags:["应急处置"],mnemo:"水温高停冷"},
+    {id:476,chapter:"文明驾驶-公交",type:"判断",stem:"前方公交车进站，应减速注意乘客可能突然穿出。",options:["正确","错误"],answer:0,analysis:"公交进站<span class=\"key\">减速警惕乘客穿出</span>。",tags:["文明驾驶"],mnemo:"公交进站慢"},
+    {id:477,chapter:"文明驾驶-施工",type:"单选",stem:"通过施工路段，应当？",options:["加速","按标志减速慢行、注意施工人员和障碍","无视","鸣笛冲"],answer:1,analysis:"施工路段<span class=\"key\">减速注意</span>。",tags:["文明驾驶"],mnemo:"施工慢注意"},
+    {id:478,chapter:"文明驾驶-环岛",type:"单选",stem:"驶出环岛时应开什么灯？",options:["不开","右转向灯","左转向灯","双闪"],answer:1,analysis:"出环岛<span class=\"key\">开右转向灯</span>。",tags:["文明驾驶","灯光"],mnemo:"出环右灯"},
+    {id:479,chapter:"应急处置-高速异物",type:"单选",stem:"高速行驶前车遗撒货物，应当？",options:["急打方向","握稳方向、减速、开启双闪","冲过去","闭眼"],answer:1,analysis:"高速遗撒<span class=\"key\">握稳方向、减速、开双闪</span>。",tags:["应急处置","高速公路"],mnemo:"遗撒稳减速闪"},
+    {id:480,chapter:"文明驾驶-转弯让行",type:"单选",stem:"右转弯遇行人正过人行横道，应当？",options:["鸣笛绕行","停车让行","抢行","加速绕"],answer:1,analysis:"转弯遇行人<span class=\"key\">停车让行</span>。",tags:["让行","文明驾驶"],mnemo:"转弯让人"},
+    {id:481,chapter:"疲劳驾驶-高速",type:"判断",stem:"高速公路上开车疲劳，可停在行车道休息几分钟。",options:["正确","错误"],answer:1,analysis:"疲劳<span class=\"key\">去服务区休息</span>，严禁行车道停车。",tags:["疲劳驾驶","高速公路"],mnemo:"疲劳去服务区"},
+    {id:482,chapter:"安全距离-天气",type:"判断",stem:"雨雪雾天气跟车应比平时拉大车距。",options:["正确","错误"],answer:0,analysis:"恶劣天气<span class=\"key\">加大安全车距</span>。",tags:["安全距离","恶劣天气"],mnemo:"恶天拉大距"},
+    {id:483,chapter:"文明驾驶-路口拥堵",type:"判断",stem:"绿灯亮但前方路口拥堵，应依次在路口外等候。",options:["正确","错误"],answer:0,analysis:"路口堵<span class=\"key\">停在路口外等候</span>。",tags:["文明驾驶","交叉路口"],mnemo:"绿灯堵也等"},
+    {id:484,chapter:"伤员急救-中毒",type:"单选",stem:"抢救有害气体中毒伤员，首先应？",options:["喂水","移至通风处、松开衣领","摇晃","直接心肺复苏"],answer:1,analysis:"中毒<span class=\"key\">移至通风处、松衣领</span>。",tags:["急救","伤员"],mnemo:"中毒移通风"},
+    {id:485,chapter:"文明驾驶-汇入",type:"单选",stem:"汇入车流时，应当？",options:["硬插","提前开转向灯、观察、确认安全后汇入","不观察","从右侧强行"],answer:1,analysis:"汇入<span class=\"key\">打灯观察、确认安全</span>。",tags:["文明驾驶"],mnemo:"汇入灯看稳"},
+    {id:486,chapter:"应急处置-落水",type:"判断",stem:"车辆落水后应等水进满再开门逃生。",options:["正确","错误"],answer:1,analysis:"落水<span class=\"key\">趁未沉没立即开窗/门逃生</span>。",tags:["应急处置","落水"],mnemo:"落水快逃"},
+    {id:487,chapter:"恶劣天气-台风",type:"单选",stem:"台风天气行车，应注意？",options:["正常","握稳方向、降速、防横风、避高大树木和广告牌","加速","开天窗"],answer:1,analysis:"台风天<span class=\"key\">握稳、降速、防横风、避坠物</span>。",tags:["恶劣天气"],mnemo:"台风稳慢防"},
+    {id:488,chapter:"应急处置-转向失灵",type:"单选",stem:"转向突然失控、偏离行驶方向，应先？",options:["急刹","抢挂低速挡减速、合理使用驻车制动","猛打方向","闭眼"],answer:1,analysis:"转向失控<span class=\"key\">抢低挡减速+驻车制动</span>。",tags:["应急处置"],mnemo:"转失抢低挡"},
+    {id:489,chapter:"文明驾驶-通过拱桥",type:"单选",stem:"通过拱桥，应当？",options:["加速","减速、鸣喇叭、靠右、注意对向来车","占道","停车"],answer:1,analysis:"拱桥<span class=\"key\">减速鸣笛靠右</span>（视线受阻）。",tags:["文明驾驶"],mnemo:"拱桥减速鸣"},
+    {id:490,chapter:"应急处置-刹车失灵",type:"单选",stem:"行车中刹车突然失灵无法停车，应当？",options:["跳车","利用障碍物摩擦减速或冲向避险车道","闭眼","直接撞"],answer:1,analysis:"制动全失灵<span class=\"key\">利用障碍物摩擦或避险车道</span>。",tags:["应急处置","制动失灵"],mnemo:"全失用避险道"}
+
+    ,
+    {id:491,chapter:"文明驾驶-非机动车",type:"单选",stem:"遇自行车、电动自行车横过道路，应当？",options:["鸣笛加速","减速或停车让行","不理","紧贴通过"],answer:1,analysis:"遇非机动车<span class=\"key\">减速或停车让行</span>。",tags:["让行","文明驾驶"],mnemo:"非机让行"},
+    {id:492,chapter:"恶劣天气-团雾",type:"单选",stem:"高速行驶突遇团雾，正确做法是？",options:["急刹","立即减速、开雾灯近光双闪、尽快驶离高速或进服务区","加速冲出","关闭灯光"],answer:1,analysis:"突遇团雾<span class=\"key\">减速、开灯、驶离/进服务区</span>。",tags:["恶劣天气","高速公路"],mnemo:"团雾减速驶离"},
+    {id:493,chapter:"应急处置-下坡",type:"判断",stem:"下坡路段连续使用行车制动不会影响制动效果。",options:["正确","错误"],answer:1,analysis:"下坡连续<span class=\"key\">制动导致热衰退</span>，应挂低挡辅助。",tags:["应急处置"],mnemo:"下坡挂低挡"},
+    {id:494,chapter:"文明驾驶-夜间",type:"单选",stem:"夜间行车经过居民区/窄路，应？",options:["远光通明","交替远近光或近光、减速、注意观察","关灯","鸣笛开路"],answer:1,analysis:"夜居民区<span class=\"key\">近光/交替、减速观察</span>。",tags:["灯光","文明驾驶"],mnemo:"夜区近光慢"},
+    {id:495,chapter:"文明驾驶-路口",type:"单选",stem:"右转弯进入主干道，应当？",options:["直接冲","减速观察、让行直行车和行人","加速抢","不减速"],answer:1,analysis:"右转汇入<span class=\"key\">减速让直行和行人</span>。",tags:["让行","文明驾驶"],mnemo:"右转让直"},
+    {id:496,chapter:"应急处置-后溜",type:"单选",stem:"上坡起步时车辆后溜，应当？",options:["猛打方向","立即踩刹车、拉手刹","加速冲上","不管"],answer:1,analysis:"起步后溜<span class=\"key\">立即刹车、拉手刹</span>，重新起步。",tags:["应急处置"],mnemo:"后溜刹手刹"},
+    {id:497,chapter:"伤员急救-心肺复苏",type:"判断",stem:"胸外按压与人工呼吸比为30:2。",options:["正确","错误"],answer:0,analysis:"成人CPR<span class=\"key\">按压:呼吸=30:2</span>。",tags:["急救","伤员"],mnemo:"CPR30:2"},
+    {id:498,chapter:"应急处置-雨天制动",type:"判断",stem:"下雨初始路面湿滑，应适当降低车速。",options:["正确","错误"],answer:0,analysis:"初雨<span class=\"key\">路面最滑（油水混合）</span>，降速保车距。",tags:["恶劣天气","雨天"],mnemo:"初雨最滑降速"},
+    {id:499,chapter:"文明驾驶-灯光",type:"单选",stem:"黄昏/黎明光线差但未全黑，应开什么灯？",options:["远光","示廓灯或近光灯","不开灯","双闪"],answer:1,analysis:"黄昏黎明<span class=\"key\">开示廓灯或近光灯</span>（让别车看见你）。",tags:["灯光"],mnemo:"黄昏开示廓"},
+    {id:500,chapter:"文明驾驶-学校",type:"判断",stem:"学校区域有学生横过道路，应停车让行。",options:["正确","错误"],answer:0,analysis:"有学生过<span class=\"key\">停车让行</span>。",tags:["让行","文明驾驶"],mnemo:"学生过必停"},
+    {id:501,chapter:"应急处置-侧风",type:"单选",stem:"高速行驶遇强侧风车身偏移，应当？",options:["猛打方向","握稳方向盘、适当减速","急刹","闭眼"],answer:1,analysis:"侧风<span class=\"key\">握稳方向、适当减速</span>。",tags:["应急处置","高速公路"],mnemo:"侧风稳减速"},
+    {id:502,chapter:"文明驾驶-盲区",type:"单选",stem:"大型车辆转弯时有内轮差盲区，小型车应当？",options:["紧贴大车","保持安全距离、不闯大车内侧","超到大车前","不管"],answer:1,analysis:"大车内轮差<span class=\"key\">保持安全距离、勿入内侧</span>。",tags:["文明驾驶"],mnemo:"大车留距远"},
+    {id:503,chapter:"恶劣天气-高温",type:"单选",stem:"高温天气行车，发现轮胎胎压过高，应当？",options:["泼水降温","停车自然降温、不可放气或泼水","放气","不管"],answer:1,analysis:"胎压高<span class=\"key\">停车自然降温、不可放气泼水</span>（防爆胎）。",tags:["恶劣天气","爆胎"],mnemo:"胎压高自然凉"},
+    {id:504,chapter:"文明驾驶-高速",type:"判断",stem:"高速公路上长时间占用最左侧快车道行驶是正确的。",options:["正确","错误"],answer:1,analysis:"超车后<span class=\"key\">应回右侧车道</span>，不得长期占快车道。",tags:["高速公路","文明驾驶"],mnemo:"超完回右侧"},
+    {id:505,chapter:"应急处置-油门卡死",type:"单选",stem:"油门踏板卡死无法回位，应当？",options:["继续踩","挂空挡、踩刹车、靠边停车熄火","加速冲","闭眼"],answer:1,analysis:"油门卡死<span class=\"key\">挂空挡+刹车+靠边熄火</span>。",tags:["应急处置"],mnemo:"油门卡挂空刹"},
+    {id:506,chapter:"伤员急救-触电",type:"单选",stem:"抢救触电伤员，首先应？",options:["直接拉","切断电源或用绝缘物移开","泼水","不管"],answer:1,analysis:"触电<span class=\"key\">先断电或用绝缘物移开</span>。",tags:["急救","伤员"],mnemo:"触电先断电"},
+    {id:507,chapter:"文明驾驶-辅路",type:"单选",stem:"从辅路汇入主路，应当？",options:["直接冲","减速观察、让主路车先行","加速抢","停着不动"],answer:1,analysis:"辅入主<span class=\"key\">减速让主路车先行</span>。",tags:["让行","文明驾驶"],mnemo:"辅路让主路"},
+    {id:508,chapter:"恶劣天气-沙尘",type:"单选",stem:"沙尘暴天气行车，应当？",options:["正常开","开启雾灯近光示廓灯、低速、必要时停靠安全处","远光冲","开窗"],answer:1,analysis:"沙尘<span class=\"key\">开灯降速，必要时停安全处</span>。",tags:["恶劣天气"],mnemo:"沙尘开灯慢停"},
+    {id:509,chapter:"应急处置-玻璃起雾",type:"单选",stem:"车窗内侧起雾影响视线，应当？",options:["手擦","开空调除雾（冷风或暖风均可）","开窗淋雨","不管"],answer:1,analysis:"起雾<span class=\"key\">开空调除雾</span>（冷风快、暖风持久）。",tags:["应急处置"],mnemo:"起雾开除雾"},
+    {id:510,chapter:"文明驾驶-礼让",type:"判断",stem:"遇行人正在通过没有人行横道的道路，应减速或停车让行。",options:["正确","错误"],answer:0,analysis:"行人过路<span class=\"key\">无论有无横道线都应让行</span>。",tags:["让行","文明驾驶"],mnemo:"人过必让"}
+
+  ]
+};
+</script><script>
+// 易混淆知识点对比（招牌功能）
+// module: 'k1' 科目一 / 'k4' 科目四
+// 每个 group 含 title 与若干 item（term 概念 / meaning 解释 / key 红字记忆点）
+window.CONFUSE_DATA = {
+  groups: [
+    {
+      module: "k1",
+      title: "吊销 / 撤销 / 注销",
+      items: [
+        { term: "吊销", meaning: "因违法被强制取消驾驶资格（惩罚性）", key: "违法惩罚 → 吊销" },
+        { term: "撤销", meaning: "以欺骗、贿赂等不正当手段取得许可被作废", key: "骗来的 → 撤销" },
+        { term: "注销", meaning: "正常到期、死亡、报废等自然失效，非惩罚", key: "自然失效 → 注销" }
+      ]
+    },
+    {
+      module: "k1",
+      title: "记分分值对照（重点记红字）",
+      items: [
+        { term: "12分", meaning: "酒驾、醉驾、伪造牌证、超速50%以上、高速倒车逆行掉头、肇事逃逸(未犯罪)", key: "作死级 → 12分" },
+        { term: "9分", meaning: "准驾车型不符、未悬挂/故意遮挡污损号牌", key: "开错车/没牌 → 9分" },
+        { term: "6分", meaning: "占用应急车道、超速20%~50%、信号灯肇事等", key: "占道/中超速 → 6分" },
+        { term: "3分", meaning: "逆行、超速10%~20%、不避让行人/校车、不按规定车道行驶", key: "小违规 → 3分" },
+        { term: "1分", meaning: "不系安全带、灯光/会车等轻微违法", key: "小大意 → 1分" }
+      ]
+    },
+    {
+      module: "k1",
+      title: "距离数字速记（米）",
+      items: [
+        { term: "150米", meaning: "高速故障警告标志摆放；夜间会车改近光距离", key: "高速/夜会 → 150" },
+        { term: "100米", meaning: "普通公路故障警告标志摆放距离", key: "普通故障 → 100" },
+        { term: "50米", meaning: "铁路道口、急弯、窄路、桥梁、陡坡、隧道、掉头处禁停", key: "危险路段 → 50禁停" },
+        { term: "30米", meaning: "公交站、急救站、加油站、消防栓、消防队门前禁停", key: "站点加油站 → 30禁停" }
+      ]
+    },
+    {
+      module: "k1",
+      title: "让行原则",
+      items: [
+        { term: "转弯让直行", meaning: "转弯车辆让直行车辆、行人", key: "弯让直" },
+        { term: "右转让左转", meaning: "相对方向右转让左转（左转行程长）", key: "右让左" },
+        { term: "让右方来车", meaning: "无信号路口，让右侧道路来车先行", key: "让右边" },
+        { term: "进环岛让出环岛", meaning: "驶入环形路口让已在路口内车辆", key: "进让出" }
+      ]
+    },
+    {
+      module: "k1",
+      title: "灯光使用场景",
+      items: [
+        { term: "近光灯", meaning: "夜间有路灯、会车150米外、跟车", key: "常规夜行 → 近光" },
+        { term: "远光灯", meaning: "无照明道路且对向无车；会车/跟车忌用", key: "黑路无车 → 远光" },
+        { term: "雾灯+近光+示廓位灯", meaning: "雾、雨、雪、沙尘等低能见度", key: "雾天 → 雾灯近光，忌远光" },
+        { term: "危险报警闪光灯(双闪)", meaning: "故障停车、能见度极低、牵引车和被牵引车", key: "坏车/极端 → 双闪" }
+      ]
+    },
+    {
+      module: "k1",
+      title: "饮酒 vs 醉酒（血醇含量）",
+      items: [
+        { term: "饮酒驾驶 20~80mg", meaning: "暂扣6个月驾驶证，罚款1000~2000，记12分", key: "20~80 → 饮酒" },
+        { term: "醉酒驾驶 ≥80mg", meaning: "吊销驾驶证、追究刑事责任，5年(营运10年)内不得重考", key: "≥80 → 醉酒" }
+      ]
+    },
+    {
+      module: "k1",
+      title: "低能见度（雾）车速车距",
+      items: [
+        { term: "能见度<200米", meaning: "车速≤60，车距≥100", key: "200 → 60/100" },
+        { term: "能见度<100米", meaning: "车速≤40，车距≥50", key: "100 → 40/50" },
+        { term: "能见度<50米", meaning: "车速≤20，尽快驶离高速", key: "50 → 20驶离" }
+      ]
+    },
+    {
+      module: "k4",
+      title: "应急处置口诀",
+      items: [
+        { term: "先避人后避物", meaning: "紧急避险优先保护人员", key: "避险 → 先人" },
+        { term: "先救命后治伤", meaning: "急救先通气止血，再固定骨折", key: "急救 → 先命" },
+        { term: "爆胎忌急刹猛打", meaning: "握稳方向、松油门、轻踩制动", key: "爆胎 → 稳轻" },
+        { term: "高速坏车人撤离", meaning: "闪灯、人撤安全地带、150米放牌、报警", key: "高速坏 → 人撤" }
+    ]
+    },
+    {module:"k1",title:"禁止通行 vs 禁止驶入",items:[{term:"禁止通行",meaning:"红圈+白底+红横杠，一切车辆行人禁行",key:"圈白横杠=禁通行"},{term:"禁止驶入",meaning:"红底+白横杠，禁止机动车驶入",key:"红底白杠=禁驶入"}]},
+    {module:"k1",title:"停车让行 vs 减速让行",items:[{term:"停车让行",meaning:"八角形红底白字停，必须完全停下",key:"八角停=必停"},{term:"减速让行",meaning:"倒三角红边白底让，减速观察让行",key:"倒三角=减速让"}]},
+    {module:"k1",title:"会车让行 vs 会车先行",items:[{term:"会车让行标志",meaning:"红圈+反向箭头=我方让对向车",key:"红圈会车=让"},{term:"会车先行标志",meaning:"蓝底+粗箭头=我方优先通行",key:"蓝底会车=先"}]},
+    {module:"k1",title:"单行路 vs 直行指示",items:[{term:"单行路",meaning:"蓝底白箭头(长方形底)只准单向行驶",key:"单行=整路单向"},{term:"直行指示",meaning:"蓝底白箭头(圆形底)本车道直行",key:"直行=本车道"}]},
+    {module:"k1",title:"停止 vs 靠边停车手势",items:[{term:"停止信号",meaning:"左臂由前向上直伸，掌心向前",key:"单臂上举=停"},{term:"靠边停车信号",meaning:"左臂上举+右臂前下摆动",key:"左举右摆=靠边"}]},
+    {module:"k1",title:"左转 vs 右转手势",items:[{term:"左转弯信号",meaning:"右臂向前平伸+左手摆动",key:"右平伸左摆=左转"},{term:"右转弯信号",meaning:"左臂向前平伸+右手摆动",key:"左平伸右摆=右转"}]},
+    {module:"k1",title:"变道 vs 减速慢行手势",items:[{term:"变道信号",meaning:"右臂平伸手掌左右摆动",key:"平伸摆掌=变道"},{term:"减速慢行信号",meaning:"右臂前伸手掌向下摆动",key:"前伸下摆=减速"}]},
+    {module:"k1",title:"城市/公路限速速记",items:[{term:"无中心线城市",meaning:"最高30km/h",key:"无中城30"},{term:"无中心线公路",meaning:"最高40km/h",key:"无中公40"},{term:"单向1车道城市",meaning:"最高50km/h",key:"单车城50"},{term:"单向1车道公路",meaning:"最高70km/h",key:"单车公70"},{term:"特殊路段",meaning:"铁/弯/窄/掉/坡一律30",key:"特路30"}]},
+    {module:"k1",title:"吊销 vs 暂扣 vs 拘留",items:[{term:"吊销",meaning:"取消驾驶资格需重考",key:"违法重判→吊销"},{term:"暂扣",meaning:"暂时扣证期满发还(如饮酒6月)",key:"暂扣=扣一段"},{term:"拘留",meaning:"限制人身自由1~15日",key:"拘留=限自由"}]},
+    {module:"k1",title:"饮酒 vs 醉酒处罚一览",items:[{term:"饮酒驾驶(20~80mg)",meaning:"暂扣6月+罚1000~2000+12分",key:"饮驾扣半年罚千12"},{term:"再次饮酒驾驶",meaning:"拘留+罚1000~2000+吊销",key:"再饮驾拘吊"},{term:"醉酒驾驶(≥80mg)",meaning:"约束酒醒+吊销+刑责5年禁(营运10年)",key:"醉驾吊刑5/10年"}]},
+    {module:"k1",title:"时间数字速记",items:[{term:"10日",meaning:"需参加学习通知等",key:"10日学习"},{term:"15日",meaning:"拘留上限(无证/逃逸)",key:"15日拘顶"},{term:"30日",meaning:"信息变更换证期限",key:"30日变更"},{term:"90日",meaning:"期满换证提前申请",key:"90日满前换"},{term:"6个月",meaning:"饮酒暂扣期限",key:"6月饮扣"},{term:"5年/10年/终身",meaning:"醉驾禁考/营运/逃逸终身",key:"5营10逃终身"}]},
+    {module:"k1",title:"年龄数字速记",items:[{term:"18周岁",meaning:"小车/摩托申领",key:"18小车"},{term:"20周岁",meaning:"公交/大货申领",key:"20大货"},{term:"22周岁",meaning:"大客/牵引申领",key:"22大客"},{term:"60周岁",meaning:"大车降级年龄",key:"60大车降"},{term:"70周岁",meaning:"每年提交体检证明",key:"70年年检"}]},
+    {module:"k4",title:"急救处理顺序",items:[{term:"先救命后治伤",meaning:"先处理出血窒息再固定骨折",key:"止血通气→固定"},{term:"昏迷伤员",meaning:"开放气道侧卧防窒息",key:"昏迷通气侧卧"},{term:"骨折伤员",meaning:"先止血包扎再固定硬担架搬运",key:"折先止后固"},{term:"断肢处理",meaning:"干净纱布包好低温保存随送医",key:"断肢包冷送"}]},
+    {module:"k4",title:"车辆故障处置对比",items:[{term:"爆胎",meaning:"握稳方向松油门轻刹靠边",key:"爆胎稳松轻"},{term:"轮胎漏气",meaning:"握稳方向缓慢减速靠边停车",key:"漏气稳慢靠"},{term:"转向失控",meaning:"抢挂低挡缓刹驻车制动",key:"转失抢挡刹"},{term:"制动失灵",meaning:"抢挂低挡发动机制动避险车道",key:"制失挂挡避险"}]},
+    {module:"k4",title:"紧急逃生对比",items:[{term:"车辆落水",meaning:"趁未沉没立即开窗/门逃生",key:"落水快逃"},{term:"车辆火灾",meaning:"断油电灭火器对火源根部",key:"起火断油灭根"},{term:"危化品泄漏",meaning:"远离向上风方向撤报警",key:"危化远上风"}]},
+    {module:"k4",title:"故障停车场景对比",items:[{term:"高速公路故障",meaning:"开双闪人撤150米牌报警",key:"高速撤人150报"},{term:"普通道路故障",meaning:"开双闪50~100米牌",key:"普通双闪百里"},{term:"隧道内故障",meaning:"尽量驶出无法开双闪+牌+报警",key:"隧道先出后处"}]}
+  ]
+};
+</script><script>
+/* 科目一+科目四 速记 H5 —— 纯前端逻辑，零依赖，localStorage 存进度 */
+(function () {
+  "use strict";
+
+  var DATA = {
+    k1: window.K1_DATA,
+    k4: window.K4_DATA
+  };
+  var CONFUSE = window.CONFUSE_DATA;
+
+  var MODULE_NAME = { k1: "科目一", k4: "科目四" };
+  var state = {
+    module: "k1",
+    tab: "study",
+    // 练习会话
+    session: null,        // { queue:[ids], idx, mode, chapter, type, count }
+    answered: false,
+    selected: -1,
+    // 模拟考
+    exam: null
+  };
+
+  /* ---------- 存储（按模块前缀隔离） ---------- */
+  function key(mod, name) { return "ks_" + mod + "_" + name; }
+  function getArr(mod, name) {
+    try { return JSON.parse(localStorage.getItem(key(mod, name))) || []; }
+    catch (e) { return []; }
+  }
+  function setArr(mod, name, v) { localStorage.setItem(key(mod, name), JSON.stringify(v)); }
+  function toggleInArr(mod, name, id) {
+    var a = getArr(mod, name);
+    var i = a.indexOf(id);
+    if (i >= 0) a.splice(i, 1); else a.push(id);
+    setArr(mod, name, a);
+    return a;
+  }
+  function getStats(mod) {
+    try { return JSON.parse(localStorage.getItem(key(mod, "stats"))) || {}; }
+    catch (e) { return {}; }
+  }
+  function setStats(mod, v) { localStorage.setItem(key(mod, "stats"), JSON.stringify(v)); }
+  function bumpStats(mod, tags) {
+    if (!tags || !tags.length) return;
+    var s = getStats(mod);
+    tags.forEach(function (t) { s[t] = (s[t] || 0) + 1; });
+    setStats(mod, s);
+  }
+
+  /* ---------- 工具 ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function questionsOf(mod) { return DATA[mod].questions; }
+  function findQ(mod, id) {
+    var qs = questionsOf(mod);
+    for (var i = 0; i < qs.length; i++) if (qs[i].id === id) return qs[i];
+    return null;
+  }
+  function chaptersOf(mod) {
+    var set = {}, out = [];
+    questionsOf(mod).forEach(function (q) { if (!set[q.chapter]) { set[q.chapter] = 1; out.push(q.chapter); } });
+    return out;
+  }
+
+  /* ---------- 渲染骨架 ---------- */
+  function render() {
+    $("#modLabel").textContent = MODULE_NAME[state.module];
+    $all(".mod-switch button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.mod === state.module);
+    });
+    $all(".tab-bar button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.tab === state.tab);
+    });
+    $all(".page").forEach(function (p) { p.classList.toggle("active", p.id === "page-" + state.tab); });
+    if (state.tab === "study") renderStudy();
+    else if (state.tab === "practice") renderPractice();
+    else if (state.tab === "exam") renderExam();
+    else if (state.tab === "confuse") renderConfuse();
+    else if (state.tab === "mine") renderMine();
+  }
+
+  /* ---------- 知识点总览（学） ---------- */
+  function renderStudy() {
+    var box = $("#page-study");
+    box.innerHTML = "";
+    var qs = questionsOf(state.module);
+    var chapters = {};
+    qs.forEach(function (q) {
+      if (!chapters[q.chapter]) chapters[q.chapter] = [];
+      chapters[q.chapter].push(q);
+    });
+    var chNames = Object.keys(chapters);
+    var total = qs.length;
+    var bar = el("div", "study-bar");
+    bar.innerHTML = "<b>" + MODULE_NAME[state.module] + " · 全部知识点</b><span class='count'>" + total + " 个考点</span>";
+    box.appendChild(bar);
+    chNames.forEach(function (ch) {
+      var div = el("div", "study-chapter");
+      div.appendChild(el("h3", null, ch));
+      chapters[ch].forEach(function (q) {
+        var card = el("div", "study-card");
+        var head = el("div", "sc-head");
+        head.appendChild(el("span", "tag", q.type));
+        card.appendChild(head);
+        var pt = el("div", "sc-point", q.analysis);
+        card.appendChild(pt);
+        card.appendChild(el("div", "sc-example", "例题：" + q.stem));
+        if (q.mnemo) card.appendChild(el("div", "sc-mnemo", "口诀：" + q.mnemo));
+        div.appendChild(card);
+      });
+      box.appendChild(div);
+    });
+    var go = el("button", "btn block", "开始「" + MODULE_NAME[state.module] + "」练题 →");
+    go.onclick = function () { state.tab = "practice"; render(); };
+    box.appendChild(go);
+  }
+
+  /* ---------- 练习 / 组题 ---------- */
+  var practiceCfg = { mode: "rand", chapter: null, type: null, count: 20 };
+
+  function renderPractice() {
+    var box = $("#page-practice");
+    box.innerHTML = "";
+
+    // 设置卡片
+    var cfg = el("div", "card");
+    cfg.innerHTML = "<h3>组题设置（" + MODULE_NAME[state.module] + "）</h3>";
+
+    var fMode = el("div", "field");
+    fMode.innerHTML = "<label>出题方式</label>";
+    var chipsMode = el("div", "chips");
+    [["rand", "随机"], ["seq", "顺序"], ["chapter", "按章节"], ["type", "按题型"]].forEach(function (m) {
+      var c = el("div", "chip" + (practiceCfg.mode === m[0] ? " active" : ""), m[1]);
+      c.onclick = function () { practiceCfg.mode = m[0]; renderPractice(); };
+      chipsMode.appendChild(c);
+    });
+    fMode.appendChild(chipsMode);
+    cfg.appendChild(fMode);
+
+    if (practiceCfg.mode === "chapter") {
+      var fCh = el("div", "field");
+      fCh.innerHTML = "<label>选择章节</label>";
+      var chipsCh = el("div", "chips");
+      chaptersOf(state.module).forEach(function (ch) {
+        var c = el("div", "chip" + (practiceCfg.chapter === ch ? " active" : ""), ch);
+        c.onclick = function () { practiceCfg.chapter = ch; renderPractice(); };
+        chipsCh.appendChild(c);
+      });
+      fCh.appendChild(chipsCh);
+      cfg.appendChild(fCh);
+    }
+    if (practiceCfg.mode === "type") {
+      var fT = el("div", "field");
+      fT.innerHTML = "<label>选择题型</label>";
+      var chipsT = el("div", "chips");
+      [["单选", "单选"], ["判断", "判断"]].forEach(function (t) {
+        var c = el("div", "chip" + (practiceCfg.type === t[0] ? " active" : ""), t[1]);
+        c.onclick = function () { practiceCfg.type = t[0]; renderPractice(); };
+        chipsT.appendChild(c);
+      });
+      fT.appendChild(chipsT);
+      cfg.appendChild(fT);
+    }
+
+    var fN = el("div", "field");
+    fN.innerHTML = "<label>题数（不填则出全部）</label>";
+    var inp = el("input"); inp.type = "number"; inp.min = "1"; inp.value = practiceCfg.count || "";
+    inp.onchange = function () { practiceCfg.count = parseInt(inp.value, 10) || 0; };
+    fN.appendChild(inp);
+    cfg.appendChild(fN);
+
+    var start = el("button", "btn block", "开始练习");
+    start.onclick = function () { startPractice(); };
+    cfg.appendChild(start);
+    box.appendChild(cfg);
+
+    // 当前题目
+    if (state.session) box.appendChild(renderQuestionCard());
+    else box.appendChild(el("div", "notice", "设置好后点「开始练习」。错题会自动进入「我的-错题本」，可随时重练或重置记忆。"));
+  }
+
+  function buildQueue() {
+    var qs = questionsOf(state.module);
+    var pool = qs.slice();
+    if (practiceCfg.mode === "chapter" && practiceCfg.chapter) pool = pool.filter(function (q) { return q.chapter === practiceCfg.chapter; });
+    if (practiceCfg.mode === "type" && practiceCfg.type) pool = pool.filter(function (q) { return q.type === practiceCfg.type; });
+    if (practiceCfg.mode === "seq") pool.sort(function (a, b) { return a.id - b.id; });
+    else pool = shuffle(pool);
+    if (practiceCfg.count && practiceCfg.count > 0 && practiceCfg.count < pool.length) pool = pool.slice(0, practiceCfg.count);
+    return pool.map(function (q) { return q.id; });
+  }
+
+  function startPractice() {
+    var q = buildQueue();
+    if (!q.length) { alert("该条件下暂无题目，请调整设置。"); return; }
+    state.session = { queue: q, idx: 0, mode: practiceCfg.mode, chapter: practiceCfg.chapter, type: practiceCfg.type, count: practiceCfg.count };
+    state.answered = false; state.selected = -1;
+    render();
+  }
+
+  function renderQuestionCard() {
+    var sess = state.session;
+    var q = findQ(state.module, sess.queue[sess.idx]);
+    var card = el("div", "card");
+    var prog = el("div", "muted", "第 " + (sess.idx + 1) + " / " + sess.queue.length + " 题");
+    card.appendChild(prog);
+
+    var stem = el("div", "q-stem", q.stem);
+    card.appendChild(stem);
+
+    var meta = el("div", "q-meta");
+    meta.appendChild(el("span", "tag", q.chapter));
+    meta.appendChild(el("span", "tag", q.type));
+    card.appendChild(meta);
+
+    var wrongIds = getArr(state.module, "wrong");
+    var favIds = getArr(state.module, "fav");
+
+    q.options.forEach(function (opt, i) {
+      var o = el("button", "opt");
+      o.innerHTML = "<span class='lab'>" + (q.type === "判断" ? (i === 0 ? "✓" : "✗") : String.fromCharCode(65 + i)) + "</span><span>" + opt + "</span>";
+      if (state.answered) {
+        o.classList.add("locked");
+        if (i === q.answer) o.classList.add("correct");
+        if (i === state.selected && i !== q.answer) o.classList.add("wrong");
+      }
+      o.onclick = function () { if (!state.answered) choose(opt, q, i, o); };
+      card.appendChild(o);
+    });
+
+    if (state.answered) {
+      var an = el("div", "analysis", q.analysis);
+      card.appendChild(an);
+      if (q.mnemo) card.appendChild(el("div", "mnemo", "口诀：" + q.mnemo));
+      var row = el("div", "row");
+      var fav = el("button", "btn ghost", favIds.indexOf(q.id) >= 0 ? "★ 已收藏" : "☆ 收藏");
+      fav.onclick = function () {
+        var a = toggleInArr(state.module, "fav", q.id);
+        fav.textContent = a.indexOf(q.id) >= 0 ? "★ 已收藏" : "☆ 收藏";
+      };
+      var next = el("button", "btn", sess.idx + 1 < sess.queue.length ? "下一题 →" : "完成");
+      next.onclick = function () {
+        if (sess.idx + 1 < sess.queue.length) { sess.idx++; state.answered = false; state.selected = -1; render(); }
+        else { state.session = null; render(); }
+      };
+      row.appendChild(fav); row.appendChild(next);
+      card.appendChild(row);
+    }
+    return card;
+  }
+
+  function choose(optBtn, q, i, o) {
+    state.answered = true; state.selected = i;
+    if (i !== q.answer) {
+      toggleInArr(state.module, "wrong", q.id);
+      bumpStats(state.module, q.tags);
+    }
+    renderQuestionCardAndReplace();
+  }
+  // 选完重新渲染当前卡片（保留会话）
+  function renderQuestionCardAndReplace() {
+    var box = $("#page-practice");
+    // 移除旧的题卡（最后一个 card）
+    var cards = $all(".card", box);
+    if (cards.length > 1) box.removeChild(cards[cards.length - 1]);
+    box.appendChild(renderQuestionCard());
+    box.scrollTop = box.scrollHeight;
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  /* ---------- 模拟考 ---------- */
+  function renderExam() {
+    var box = $("#page-exam");
+    box.innerHTML = "";
+    if (!state.exam) {
+      var total = questionsOf(state.module).length;
+      var card = el("div", "card");
+      card.innerHTML = "<h3>全真模拟考（" + MODULE_NAME[state.module] + "）</h3>" +
+        "<p class='muted'>共 " + total + " 题（种子版；补全题库后即为 100 题标准考）。交卷后显示得分与错题。</p>";
+      var b = el("button", "btn block", "开始模拟考");
+      b.onclick = function () {
+        var ids = shuffle(questionsOf(state.module).map(function (q) { return q.id; }));
+        state.exam = { queue: ids, idx: 0, picks: {}, done: false };
+        renderExam();
+      };
+      card.appendChild(b);
+      box.appendChild(card);
+      return;
+    }
+    var ex = state.exam;
+    if (ex.done) { box.appendChild(renderExamResult()); return; }
+    var q = findQ(state.module, ex.queue[ex.idx]);
+    var card = el("div", "card");
+    card.appendChild(el("div", "muted", "第 " + (ex.idx + 1) + " / " + ex.queue.length + " 题"));
+    card.appendChild(el("div", "q-stem", q.stem));
+    var meta = el("div", "q-meta"); meta.appendChild(el("span", "tag", q.type)); card.appendChild(meta);
+    q.options.forEach(function (opt, i) {
+      var o = el("button", "opt" + (ex.picks[ex.idx] === i ? " locked" : ""));
+      o.innerHTML = "<span class='lab'>" + (q.type === "判断" ? (i === 0 ? "✓" : "✗") : String.fromCharCode(65 + i)) + "</span><span>" + opt + "</span>";
+      if (ex.picks[ex.idx] === i) o.classList.add("correct");
+      o.onclick = function () { ex.picks[ex.idx] = i; renderExam(); };
+      card.appendChild(o);
+    });
+    var row = el("div", "row");
+    var prev = el("button", "btn ghost", "上一题");
+    prev.onclick = function () { if (ex.idx > 0) { ex.idx--; renderExam(); } };
+    var nxt = el("button", "btn", ex.idx + 1 < ex.queue.length ? "下一题 →" : "交卷");
+    nxt.onclick = function () {
+      if (ex.idx + 1 < ex.queue.length) { ex.idx++; renderExam(); }
+      else {
+        // 判分
+        var right = 0; var wrongIds = [];
+        ex.queue.forEach(function (id, idx) {
+          var qq = findQ(state.module, id);
+          if (ex.picks[idx] === qq.answer) right++;
+          else { wrongIds.push(id); toggleInArr(state.module, "wrong", id); bumpStats(state.module, qq.tags); }
+        });
+        ex.score = right; ex.done = true;
+        renderExam();
+      }
+    };
+    row.appendChild(prev); row.appendChild(nxt);
+    card.appendChild(row);
+    box.appendChild(card);
+  }
+
+  function renderExamResult() {
+    var ex = state.exam;
+    var total = ex.queue.length;
+    var pass = ex.score >= Math.ceil(total * 0.9);
+    var card = el("div", "card center");
+    card.innerHTML = "<h3>模拟考成绩</h3><div style='font-size:34px;font-weight:800;color:" +
+      (pass ? "var(--ok)" : "var(--bad)") + "'>" + ex.score + " / " + total + "</div>" +
+      "<p class='muted'>" + (pass ? "✅ 合格线 90%，稳！" : "未达 90%，重点看错题。") + "</p>";
+    var again = el("button", "btn block", "再来一次");
+    again.onclick = function () { state.exam = null; renderExam(); };
+    card.appendChild(again);
+    var box = el("div");
+    box.appendChild(card);
+    // 错题回顾
+    if (ex.score < total) {
+      var wc = el("div", "card");
+      wc.innerHTML = "<h3>错题回顾</h3>";
+      ex.queue.forEach(function (id, idx) {
+        var qq = findQ(state.module, id);
+        if (ex.picks[idx] !== qq.answer) {
+          var d = el("div", "cf-item");
+          d.innerHTML = "<div class='term'>" + qq.stem + "</div>" +
+            "<div class='meaning'>正确答案：" + qq.options[qq.answer] + "</div>" +
+            "<div class='key'>考点：" + stripTags(qq.analysis) + "</div>";
+          wc.appendChild(d);
+        }
+      });
+      box.appendChild(wc);
+    }
+    return box;
+  }
+
+  /* ---------- 易混淆 ---------- */
+  function renderConfuse() {
+    var box = $("#page-confuse");
+    box.innerHTML = "";
+    var groups = CONFUSE.groups.filter(function (g) { return g.module === state.module; });
+    if (!groups.length) { box.appendChild(el("div", "empty", "该科目暂无易混淆组，后续补充。")); return; }
+    groups.forEach(function (g) {
+      var card = el("div", "card cf-group");
+      card.appendChild(el("div", "cf-title", g.title));
+      g.items.forEach(function (it) {
+        var d = el("div", "cf-item");
+        d.innerHTML = "<div class='term'>" + it.term + "</div>" +
+          "<div class='meaning'>" + it.meaning + "</div>" +
+          "<span class='key'>记忆点：" + it.key + "</span>";
+        card.appendChild(d);
+      });
+      box.appendChild(card);
+    });
+  }
+
+  /* ---------- 我的 ---------- */
+  function renderMine() {
+    var box = $("#page-mine");
+    box.innerHTML = "";
+    var wrongIds = getArr(state.module, "wrong");
+    var favIds = getArr(state.module, "fav");
+    var stats = getStats(state.module);
+
+    // 概览
+    var ov = el("div", "card");
+    ov.innerHTML = "<h3>学习概览（" + MODULE_NAME[state.module] + "）</h3>";
+    ov.appendChild(statRow("错题本", wrongIds.length + " 题"));
+    ov.appendChild(statRow("收藏", favIds.length + " 题"));
+    box.appendChild(ov);
+
+    // 薄弱点
+    var weak = el("div", "card");
+    weak.appendChild(el("h3", null, "薄弱点（按错题标签）"));
+    var keys = Object.keys(stats).sort(function (a, b) { return stats[b] - stats[a]; });
+    if (!keys.length) weak.appendChild(el("div", "muted", "暂无数据，做题后自动统计。"));
+    else keys.slice(0, 8).forEach(function (k) {
+      weak.appendChild(el("span", "pill hot", k + " ×" + stats[k]));
+    });
+    box.appendChild(weak);
+
+    // 错题本
+    var wc = el("div", "card");
+    wc.appendChild(el("h3", null, "错题本"));
+    if (!wrongIds.length) wc.appendChild(el("div", "muted", "还没有错题，继续保持！"));
+    else {
+      wrongIds.forEach(function (id) {
+        var q = findQ(state.module, id); if (!q) return;
+        var d = el("div", "cf-item");
+        d.innerHTML = "<div class='term'>" + q.stem + "</div><div class='key'>" + stripTags(q.analysis) + "</div>";
+        wc.appendChild(d);
+      });
+      var rp = el("button", "btn block", "重练错题");
+      rp.onclick = function () {
+        if (!wrongIds.length) return;
+        state.session = { queue: wrongIds.slice(), idx: 0, mode: "wrong", chapter: null, type: null, count: 0 };
+        state.answered = false; state.selected = -1; state.tab = "practice"; render();
+      };
+      wc.appendChild(rp);
+    }
+    box.appendChild(wc);
+
+    // 重置记忆
+    var rs = el("div", "card");
+    rs.appendChild(el("h3", null, "重置记忆"));
+    rs.appendChild(el("div", "notice", "清空当前科目（" + MODULE_NAME[state.module] + "）的错题、收藏与薄弱点统计。知识点与题库不受影响。"));
+    var btn = el("button", "btn danger block", "重置「" + MODULE_NAME[state.module] + "」进度");
+    btn.onclick = function () {
+      if (confirm("确定清空 " + MODULE_NAME[state.module] + " 的错题/收藏/统计？")) {
+        setArr(state.module, "wrong", []); setArr(state.module, "fav", []); setStats(state.module, {});
+        state.session = null; render();
+      }
+    };
+    rs.appendChild(btn);
+    box.appendChild(rs);
+
+    // 关于
+    var pr = el("div", "card");
+    pr.innerHTML = "<h3>关于</h3>" +
+      "<div class='notice'>科一四提分助手 · 开源免费。" +
+      "内容仅供参考，请以官方教材与考场为准。</div>";
+    box.appendChild(pr);
+  }
+
+  function statRow(k, v) {
+    var r = el("div", "stat-row");
+    r.innerHTML = "<span>" + k + "</span><span><b>" + v + "</b></span>";
+    return r;
+  }
+  function stripTags(html) { var d = document.createElement("div"); d.innerHTML = html; return (d.textContent || "").replace(/考点：?/g, ""); }
+
+  /* ---------- 事件绑定 ---------- */
+  function bind() {
+    $all(".mod-switch button").forEach(function (b) {
+      b.onclick = function () { state.module = b.dataset.mod; state.session = null; state.exam = null; render(); };
+    });
+    $all(".tab-bar button").forEach(function (b) {
+      b.onclick = function () { state.tab = b.dataset.tab; render(); };
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    bind();
+    render();
+  });
+})();
+</script></body></html>
